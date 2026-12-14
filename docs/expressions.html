@@ -13,7 +13,7 @@
 
 @if(post.published &amp;&amp; !post.draft){
     ...
-}</code></pre> <p>In <code>$[...]</code>, that logical expression renders <code>true</code> or <code>false</code>. In <code>@if(...)</code>, the resulting value controls the branch.</p> <h2 id="values-and-lookups">Values and lookups</h2> <p>A plain value lookup is the simplest expression:</p> <pre><code class="language-nift">$[title]
+}</code></pre> <p>In <code>$[...]</code>, that logical expression renders <code>true</code> or <code>false</code>. In <code>@if(...)</code>, the resulting value controls the branch.</p> <h2 id="literal-passthrough">Unknown values and literal passthrough</h2> <div class="docs-callout"><strong>Unknown identifiers are published literally.</strong><p>An unresolved <code>$[name]</code> stays as literal text and records an <code>unknown-value</code> warning. This is what keeps shell snippets such as <code>$[ x + 1 ]</code> intact, but it is not a reliable escape: a resolvable expression such as <code>$[1+2]</code> becomes <code>3</code>. Use <code>$[</code> for literal text. <code>--strict</code> turns the warning into a build error; <code>--no-warn=unknown-value</code> silences it.</p></div> <h2 id="values-and-lookups">Values and lookups</h2> <p>A plain value lookup is the simplest expression:</p> <pre><code class="language-nift">$[title]
 $[post.author.name]
 $[posts[2].title]
 $[loop.index]

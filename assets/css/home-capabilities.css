@@ -1,0 +1,16 @@
+/* Only the added capability sequence is styled here. Hero, navigation,
+   theme behaviour, install UI, closing section and footer use the existing CSS. */
+.homepage-expanded .home-capabilities{max-width:880px;margin:0 auto;padding:32px 24px 0}
+.homepage-expanded .home-capability{padding:25px 0;border-bottom:1px solid var(--border)}
+.homepage-expanded .home-category{font-size:10px;font-weight:800;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;color:#3b805f;margin:0 0 8px}
+.homepage-expanded .home-capability h2{font-size:clamp(23px,2.3vw,29px);line-height:1.25;letter-spacing:-.03em;margin:0 0 11px}
+.homepage-expanded .home-capability p:not(.home-category){font-size:14px;line-height:1.7;color:var(--text-muted);margin:0 0 10px}
+.homepage-expanded .home-doc-link{font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:.22em}
+.homepage-expanded .home-doc-link:hover{color:var(--green)}
+.homepage-expanded .home-extra-link{margin-left:23px}
+html[data-theme="dark"] .homepage-expanded .home-category{color:#9de8c3}
+html[data-theme="dark"] .homepage-expanded .home-capability:nth-child(2) .home-category{color:#c6aef5}
+html[data-theme="dark"] .homepage-expanded .home-capability:nth-child(3) .home-category{color:#ffd0a6}
+.homepage-expanded a:focus-visible,.homepage-expanded button:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+@media(max-width:760px){.homepage-expanded .home-capabilities{padding:20px 24px 0}.homepage-expanded .home-capability{padding:23px 0}.homepage-expanded .home-capability p:not(.home-category){font-size:13px}.homepage-expanded .home-capability h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){html:has(.homepage-expanded){scroll-behavior:auto}.homepage-expanded *{transition:none!important}}

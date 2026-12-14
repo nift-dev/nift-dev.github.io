@@ -14,12 +14,16 @@
     }
 
     return
-}</code></pre> <p>An inline script executes in the current template scope. Falling through or using bare <code>return</code> emits nothing; <code>return expression</code> renders exactly that value. Returned strings are values and are not reparsed as template source.</p> <h2 id="script-land-functions">Functions in script land</h2> <p>Standalone <code>.f</code> script files use ordinary function syntax without the template <code>@</code> prefix:</p> <pre><code class="language-nift">fn(double(x)) {
+}</code></pre> <p>An inline script executes in the current template scope. Falling through or using bare <code>return</code> emits nothing; <code>return expression</code> renders exactly that value. Returned strings are values and are not reparsed as template source.</p> <h2 id="script-land-functions">Functions in script land</h2> <p>Standalone <code>.f</code> script files use ordinary function syntax without the template <code>@</code> prefix. Both spellings are the same declaration; <code>fn name(args)</code> is the conventional form:</p> <pre><code class="language-nift">fn double(x) {
+    return x * 2
+}
+
+fn(double(x)) {
     return x * 2
 }
 
 print(double(21))
-</code></pre> <p>Inside a <code>@script { ... }</code> block the same forms work; the template prefix is only required at the top level of template files.</p> <h2 id="script-land-comments">Comments in script land</h2> <p>Standalone <code>.f</code> script and package source uses the same comment syntax as the template language, but <em>without</em> the <code>@</code> prefix:</p> <pre><code class="language-nift">// single-line comment
+</code></pre> <p>Both forms support <code>fn[async]</code> and variadic parameters. Inside a <code>@script { ... }</code> block the same forms work; the template prefix is only required at the top level of template files.</p> <h2 id="runtime-2">Runtime 2.0 and compatibility</h2> <p>Runtime 2.0 is the default scripting engine. It compiles supported programs before execution and refuses unsupported constructs before any part of the program runs, with a source location where available. The legacy interpreter remains available with <code>NIFT_VM=0</code>; website templates continue to use the established renderer.</p> <p>Intentional reference and binding semantics include live aggregate locations (<code>b := a[key]</code> refers to the location; <code>copy(a)</code> creates an independent value), binding-only <code>const</code>, and <code>reverse()</code>/<code>sort()</code> returning the receiver. Dynamic and computed operations are validated at runtime for the reached value. In VM-run scripts the seven file built-ins <code>cat</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>ls</code>, <code>mkdir</code> and <code>touch</code> use the <code>native::</code> qualifier; use <code>NIFT_VM=0</code> for legacy spelling and forms outside the documented subset. The exact compatibility contract and remaining limitations are in the <a class="text-link" href="https://github.com/nift-dev/nift/blob/main/docs/runtime-2/compatibility.md">compatibility contract</a> and <a class="text-link" href="https://github.com/nift-dev/nift/blob/main/docs/runtime-2/known-limitations.md">known limitations</a>.</p> <h2 id="script-land-comments">Comments in script land</h2> <p>Standalone <code>.f</code> script and package source uses the same comment syntax as the template language, but <em>without</em> the <code>@</code> prefix:</p> <pre><code class="language-nift">// single-line comment
 
 /*
     multiline
