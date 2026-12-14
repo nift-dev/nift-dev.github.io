@@ -43,6 +43,10 @@ nift -
 nift eval [--json] expression
 nift eval --capabilities
 
+# Project tasks and local preview
+nift run [task] [args...]
+nift serve [--port N] [--host H] [--dir PATH]
+
 # Packages
 nift add source [--ref=REF]
 nift remove name
@@ -70,7 +74,8 @@ nift build --all
 nift build --repair
 nift build --auto</code></pre>
   <p><code>-p</code> can be added to ordinary, named, <code>--all</code> and <code>--repair</code> builds for full per-page detail instead of compact summaries. It is also accepted by <code>status</code>.</p>
-  <div class="docs-callout"><strong><code>build --auto</code> keeps the terminal quiet.</strong><p>The latest meaningful build output is stored in <code>.nift/build-auto.log</code> without terminal colour codes. The file is rewritten only when that output changes. In non-interactive use, stop the process from the surrounding shell or service.</p></div>
+  <p><code>--strict</code> turns recorded build warnings into errors, and <code>--no-warn=KIND</code> silences one warning kind (<code>unknown-directive</code>, <code>path-outside-output</code>, <code>unknown-value</code> or <code>all</code>). Both are orthogonal to the build mode.</p>
+  <div class="docs-callout"><strong><code>build --auto</code> is quiet while builds succeed.</strong><p>A build error is printed to stderr and stored in <code>.nift/build-auto.log</code> without terminal colour codes. The watcher keeps running and retries on the next project change, repairing its own partial failure automatically. In non-interactive use, stop the process from the surrounding shell or service.</p></div>
 
   <h2 id="inspect-project-state">Inspect project state</h2>
   <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Command</th><th>Result</th></tr></thead><tbody>
@@ -132,9 +137,25 @@ nift minify -i generated/site.css</code></pre>
   <p>Supported extensions are HTML/HTM, CSS, JS/MJS/CJS, JSX, JSON, XML and SVG. At least one file is required. Unsupported, missing, malformed or unwritable files produce a non-zero status; other valid arguments in the invocation are still processed. <a class="text-link" href="@path('docs/minification')">Minification details →</a></p>
 
   <h2 id="scripting">Scripting</h2>
-  <p><code>nift &lt;path&gt;</code> executes a native Nift script in a fresh root scope. <code>nift</code> opens the persistent interactive script environment. <code>-e</code>/<code>-c</code> run inline programs, <code>-i</code> continues into the same live interactive runtime, and <code>nift -</code> consumes a program from stdin. The removed <code>nift run</code> and <code>nift sh</code> spellings are not aliases.</p>
+  <p><code>nift &lt;path&gt;</code> executes a native Nift script in a fresh root scope. <code>nift</code> opens the persistent interactive script environment. <code>-e</code>/<code>-c</code> run inline programs, <code>-i</code> continues into the same live interactive runtime, and <code>nift -</code> consumes a program from stdin. The removed <code>nift sh</code> spelling is not an alias.</p>
   <pre><code class="language-bash">nift scripts/report.f
 nift</code></pre>
+
+  <h2 id="project-tasks">Project tasks</h2>
+  <p>Projects can define named command strings in <code>.nift/config.json</code> (in the <code>config</code> object or as a top-level <code>tasks</code> object). <code>nift run</code> lists them and <code>nift run task [args...]</code> executes one from the project root through the platform shell with inherited environment and streams.</p>
+  <pre><code class="language-json">{ "tasks": { "dev": "npm run dev", "check": "npm run lint &amp;&amp; npm test" } }</code></pre>
+  <pre><code class="language-bash">nift run
+nift run dev
+nift run test -- -k fast</code></pre>
+  <p>Exit codes and signals propagate, interactive tasks keep the terminal, and recursive <code>nift run</code> invocations are refused. A single simple command receives forwarded arguments as quoted words; a command with shell operators, comments, newlines or arithmetic receives them as POSIX positional parameters, so arguments cannot become shell syntax. On Windows the task and its descendants are terminated with Nift; arguments containing embedded double quotes, <code>%</code>, <code>!</code> or line breaks are refused rather than rewritten. <code>nift run script.f</code> is a task lookup, never a script wrapper: run scripts directly with <code>nift script.f</code>.</p>
+
+  <h2 id="serve">Preview locally</h2>
+  <p><code>nift serve [--port N] [--host H] [--dir PATH]</code> serves the project's output directory, or any directory with <code>--dir</code>, at <code>http://127.0.0.1:8000/</code> by default. It is a convenience wrapper for <code>python3 -m http.server</code> and requires Python 3.8 or newer on <code>PATH</code>; Nift never installs it. It does not build, watch or reload: run <code>nift build</code> (or <code>nift build --auto</code> in another terminal) to update what it serves. It is for local development only; deploy the output directory with a real web server or static host.</p>
+  <pre><code class="language-bash">nift build
+nift serve
+nift serve --port 8080 --host 0.0.0.0
+nift serve --dir dist</code></pre>
+  <p>A missing output directory suggests running <code>nift build</code> first; an occupied port is reported before launch (best effort).</p>
 
   <h2 id="eval">Evaluate expressions</h2>
 <p><code>nift eval</code> exposes the same expression engine used by templates and scripts, making small data queries available directly to shell scripts and coding agents.</p>

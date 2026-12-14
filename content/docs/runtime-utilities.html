@@ -1,7 +1,7 @@
 <article class="docs-article">
 <p class="docs-kicker">Scripting &amp; runtime · utilities</p>
 <h1>Time, sleep, secure randomness and output.</h1>
-<p class="docs-lead">Small native runtime utilities: wall-clock epoch milliseconds, a blocking sleep, an identity-preserving monotonic stopwatch, operating-system secure random bytes, and execution-scoped output streams.</p>
+<p class="docs-lead">Small native runtime utilities: wall-clock epoch milliseconds, a blocking sleep, an identity-preserving monotonic stopwatch, operating-system secure random bytes, SHA-256 hashing, and execution-scoped output streams.</p>
 <h2 id="time">Time and sleep</h2>
 <pre><code class="language-nift">now := epoch()      // Unix epoch milliseconds (integer)
 sleep(250)          // blocks this execution thread for 250 ms, returns null
@@ -26,6 +26,12 @@ print(t.paused())    // false
 <pre><code class="language-nift">token := secure_random_bytes(32)   // 32 random bytes
 print(token.size())                // 32
 </code></pre>
+<h2 id="hashing">SHA-256 hashing</h2>
+<p><code>sha256(value)</code> hashes the contents of a string or bytes value and returns lowercase hexadecimal with no normalisation; other value types are errors. <code>sha256_file(path)</code> streams the raw bytes of a file, reports <code>open()</code>-style errors, and records the file as a build dependency when used in a build. A user definition with either name takes precedence over the built-in.</p>
+<pre><code class="language-nift">print(sha256("abc"))                    // lowercase hex digest
+print(sha256(open_bytes("payload.bin")))
+print(sha256_file("public/archive.tar.gz"))</code></pre>
+
 <h2 id="output">Execution output streams</h2>
 <p>Runtime output uses execution-scoped stdout and stderr sinks. <code>err(value)</code> writes one atomic line to stderr with the same value rules as <code>print(value)</code>. Embedding captures stdout and stderr separately per operation, on success and on failure, and keeps them distinct from return values, diagnostics, and rendered content. Worker output is inherited from the owning execution and written atomically.</p>
 <div class="docs-next"><span>Related</span><a href="@path('docs/runtime-bytes')">Bytes →</a> · <a href="@path('docs/runtime-errors')">Recoverable errors →</a></div>

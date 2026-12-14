@@ -63,5 +63,7 @@
   ],
   "dependency-hashes": {
   },
+  "absent": ["templates/templates/partials/footer.html", "templates/templates/partials/head.html", "templates/templates/partials/header.html"],
+  "site-unknown-values": 0,
   "sidecar-state": {"version":1,"platform":"posix-lexical-v1","present":false,"bytes-hex":"","declaration-indices":[]}
 }

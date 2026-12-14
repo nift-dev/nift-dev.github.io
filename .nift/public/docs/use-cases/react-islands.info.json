@@ -128,5 +128,7 @@
   ],
   "dependency-hashes": {
   },
+  "absent": ["templates/templates/partials/docs-sidebar.html", "templates/templates/partials/footer.html", "templates/templates/partials/head.html", "templates/templates/partials/header.html"],
+  "site-unknown-values": 1,
   "sidecar-state": {"version":1,"platform":"posix-lexical-v1","present":false,"bytes-hex":"","declaration-indices":[]}
 }

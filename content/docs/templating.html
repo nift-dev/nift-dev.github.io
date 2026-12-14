@@ -109,6 +109,9 @@
 &lt;!-- built \$[build-date] --&gt;</code></pre>
 <p><a class="text-link" href="@path('docs/metadata')">Metadata reference and practical examples →</a></p>
 
+<h2 id="literal-passthrough-and-warnings">Literal passthrough and build warnings</h2>
+<p>An unknown <code>\$[name]</code> is published literally rather than failing the page. This is what lets text such as <code>\$[0,1]\$</code> and shell <code>\$[ x + 1 ]</code> survive, but it is not a general escape: <code>\$[1+2]</code> is evaluated as <code>3</code>. Write <code>\$[</code> for literal text. Unknown identifier-path values are recorded as <code>unknown-value</code> warnings; <code>--strict</code> (or <code>strict-values: true</code>) makes them build errors, and <code>--no-warn=unknown-value</code> silences them. Warnings are suppressed inside <code>&lt;pre&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, HTML comments, fenced code and quoted JSON keys. Recorded warnings are summarised for unchanged pages and listed by <code>nift status</code>.</p>
+
 <h2 id="structured-json-data">Structured JSON data</h2>
 <p><code>\@json(name, path)</code> loads immutable JSON data into the current page render; inline bodies and schema-by-path/name forms are also available. Access values through chained <code>\$[...]</code> expressions such as <code>\$[site.navigation[2].title]</code>.</p>
 <p>A data file that fails to parse is a recoverable operational failure (<code>json.parse_failed</code>) that <code>@script</code> recovery can handle; malformed inline <code>\@json</code> bodies and invalid schema definitions stay fatal.</p>

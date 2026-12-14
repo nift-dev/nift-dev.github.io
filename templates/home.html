@@ -26,8 +26,8 @@
 	      "url": "https://nift.dev/",
 	      "description": "Nift is a fast, dependency-aware website templating and build system that keeps ordinary HTML, CSS, JavaScript and the rest of your stack in your control.",
 	      "codeRepository": "https://github.com/nift-dev/nift",
-	      "downloadUrl": "https://github.com/nift-dev/nift/releases/tag/v4.12.0",
-	      "softwareVersion": "4.12.0",
+	      "downloadUrl": "https://github.com/nift-dev/nift/releases/tag/v4.14.0",
+	      "softwareVersion": "4.14.0",
 	      "license": "https://opensource.org/license/mit",
 	      "sameAs": ["https://github.com/nift-dev/nift"]
 	    },
@@ -48,8 +48,9 @@
 	}
 	</script>
 	<link rel="preload" as="image" href="@path('public/assets/images/nift-logo.webp')" type="image/webp" fetchpriority="high">
+	<link rel="stylesheet" href="@path('public/assets/css/home-capabilities.css')">
 </head>
-<body>
+<body class="homepage-expanded">
 	@input("templates/partials/header.html")
 	@content
 	@input("templates/partials/footer.html")

@@ -87,6 +87,9 @@ public/
   <p>Nift creates/tracks the corresponding content relationship using the project defaults. Edit the page-specific content, then build:</p>
   <pre><code class="language-bash">nift build</code></pre>
   <p>With no names supplied, <code>nift build</code> dispatches to the updated-build workflow. During normal development this is usually the command you want: Nift checks what changed and builds affected tracked outputs rather than requiring you to deliberately rebuild everything.</p>
+  <p>To preview the generated site locally, run <code>nift serve</code> after a build. It serves the output directory (by default <code>http://127.0.0.1:8000/</code>) and stops with Ctrl+C. It does not build or watch; run <code>nift build --auto</code> in another terminal while you edit.</p>
+  <pre><code class="language-bash">nift build
+nift serve</code></pre>
 
   <h2 id="link-pages-and-local-assets-with-path">Link pages and local assets with <code>\@path</code></h2>
   <pre><code class="language-html">&lt;a href="\@path('about')"&gt;About&lt;/a&gt;
