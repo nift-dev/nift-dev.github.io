@@ -210,10 +210,10 @@ benchmark evidence, testing claims, AI guidance, or downloads, reconcile this
 source before considering the product checkpoint complete. Internal refactors
 with no public effect normally require only a compatibility self-build.
 
-Current public product status is **Nift v4.12.0 released**, including the
-prepared filesystem entry pipeline, a Linux single-snapshot statx metadata fast
-path and shrink-safety for prepared iterations. Native scripting,
-concurrency, FFI, Engine and C ABI 1.3 are supported. The
+Current public product status is **Nift v4.14.0 released**, including the
+Runtime 2.0 compatibility repair programme, conventional function declarations,
+named project tasks, dynamic operations and aggregate reference semantics.
+Native scripting, concurrency, FFI, Engine and C ABI 1.4 are supported. The
 deliberate Checkpoints 0–10 hardening campaign remains the maintained baseline,
 with later language/runtime work covered by focused, sanitizer and
 cross-platform evidence. Current priorities are keeping command/version-sensitive
