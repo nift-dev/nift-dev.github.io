@@ -14,3 +14,16 @@ html[data-theme="dark"] .homepage-expanded .home-capability:nth-child(3) .home-c
 .homepage-expanded a:focus-visible,.homepage-expanded button:focus-visible{outline:2px solid var(--green);outline-offset:4px}
 @media(max-width:760px){.homepage-expanded .home-capabilities{padding:20px 24px 0}.homepage-expanded .home-capability{padding:23px 0}.homepage-expanded .home-capability p:not(.home-category){font-size:13px}.homepage-expanded .home-capability h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){html:has(.homepage-expanded){scroll-behavior:auto}.homepage-expanded *{transition:none!important}}
+
+/* v4.15.0 performance-recovery release highlights */
+.homepage-expanded .home-release{max-width:880px;margin:0 auto;padding:32px 24px 0}
+.homepage-expanded .home-release-inner{border:1px solid var(--border);border-radius:18px;padding:28px 30px;background:linear-gradient(180deg,rgba(163,251,104,.07),transparent 72%)}
+.homepage-expanded .home-release h2{font-size:clamp(25px,2.5vw,32px);line-height:1.2;letter-spacing:-.03em;margin:0 0 12px}
+.homepage-expanded .home-release-inner>p:not(.home-category):not(.home-release-links){font-size:14px;line-height:1.7;color:var(--text-muted);margin:0 0 18px}
+.homepage-expanded .home-release-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 24px;margin:0 0 20px}
+.homepage-expanded .home-release-grid h3{font-size:15px;line-height:1.35;margin:0 0 6px;letter-spacing:-.01em}
+.homepage-expanded .home-release-grid p{font-size:13px;line-height:1.65;color:var(--text-muted);margin:0}
+.homepage-expanded .home-release-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12px;font-weight:650;margin:0}
+.homepage-expanded .home-release-links a{text-decoration:underline;text-underline-offset:.22em}
+html[data-theme="dark"] .homepage-expanded .home-release .home-category{color:#9de8c3}
+@media(max-width:760px){.homepage-expanded .home-release{padding:20px 24px 0}.homepage-expanded .home-release-inner{padding:22px}.homepage-expanded .home-release-grid{grid-template-columns:1fr;gap:14px}}
