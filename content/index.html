@@ -18,6 +18,22 @@
 </div>
 </div></section>
 
+<section class="home-release" aria-labelledby="release-4-15">
+  <div class="home-release-inner">
+    <p class="home-category">V4.15.0 / PERFORMANCE RECOVERY</p>
+    <h2 id="release-4-15">The faster bunny is ready.</h2>
+    <p>Nift v4.15.0 is a performance-recovery release on the Runtime 2.0 foundation. It keeps the language and website-generation contracts intact while bringing the runtime's heavy paths back under control.</p>
+    <div class="home-release-grid">
+      <div><h3>Concurrency memory efficiency</h3><p>Parallel tasks share one immutable compiled program snapshot, with explicit transfer metadata and task-input release reducing peak tree memory.</p></div>
+      <div><h3>Task scheduling</h3><p>Awaited queued tasks are promoted without starving unrelated work, and terminal task inputs are released as soon as a record can no longer execute.</p></div>
+      <div><h3>Process execution</h3><p>Ungrouped child launches avoid a per-child process-table scan, restoring external-command and shell process throughput.</p></div>
+      <div><h3>Filesystem traversal</h3><p>Streaming glob traversal preserves exact ordering, duplicates and symlink semantics while charging path and cache storage to the memory budget.</p></div>
+      <div><h3>Build orchestration</h3><p>Tiny build actions follow the process-launch recovery, reducing orchestration overhead for generated and file-driven build graphs.</p></div>
+    </div>
+    <p class="home-release-links"><a href="https://github.com/nift-dev/nift/releases/tag/v4.15.0">v4.15.0 release notes →</a> <a href="https://lab.nift.dev/benchmarks/">Nift Labs benchmarks →</a></p>
+  </div>
+</section>
+
 <section class="home-closing" aria-label="Why Nift">
   <div class="home-closing-inner">
     <p class="eyebrow">SMALL TOOL, STRONG GUARANTEES</p>
