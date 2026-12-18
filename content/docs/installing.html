@@ -1,7 +1,7 @@
 <article class="docs-article">
 <p class="docs-kicker">Start here · Installation</p>
 <h1>Installing Nift.</h1>
-<p>The current release is <a href="https://github.com/nift-dev/nift/releases/tag/v4.15.0">v4.15.0</a>, a performance-recovery release on the Runtime 2.0 foundation. It restores concurrency memory efficiency, task scheduling, process execution, filesystem traversal and build orchestration while retaining the v4.14 language and website-generation contracts, and is certified on Linux, macOS, Windows and FreeBSD 14 amd64. Rewrite and redesign workspace flags introduced in v4.8 remain experimental. Package-manager channels can lag a new release; verify the installed version with <code>nift version</code>.</p>
+<p>The current release is <a href="https://github.com/nift-dev/nift/releases/tag/v4.16.0">v4.16.0</a>, a large-scale performance release on the Runtime 2.0 foundation. It eliminates quadratic hierarchy-fingerprint recomputation from incremental builds and status, accelerates metadata handling and website generation, and adds permanent large-site scaling gates while retaining the v4.14/v4.15 language and website-generation contracts. It is certified on Linux, macOS, Windows and FreeBSD 14 amd64, with Linux performance certification through 500,000 pages and an exploratory 1,000,000-page run. Rewrite and redesign workspace flags introduced in v4.8 remain experimental. Package-manager channels can lag a new release; verify the installed version with <code>nift version</code>.</p>
 <p class="docs-lead">Nift is a small cross-platform native C++ program. Use one of the established package-manager channels, download a release binary, or compile the executable from source.</p>
 <div class="docs-callout"><strong>Always verify what you installed.</strong><p>Package-manager channels can lag behind a newly published Nift release. After installation run <code>nift version</code>. If you specifically need the newest release and your package manager has not caught up yet, use the GitHub release binary or build from source. Recipe publication alone does not prove that a channel supplies the intended binary; verify the installed version and the channel’s own validation evidence.</p></div>
 
@@ -25,7 +25,7 @@ nift commands</code></pre>
 <p>Uninstall with:</p>
 <pre><code class="language-bash">sudo snap remove nift</code></pre>
 <p><a class="text-link" href="https://snapcraft.io/nift" rel="noreferrer" target="_blank">Nift on Snapcraft</a></p>
-<p>Check the channel and version in the Snap Store before installing. When Nift v4.15.0 is available in your chosen channel, its Snap uses classic confinement. Install that build with <code>sudo snap install nift --classic</code> and verify the installed version with <code>nift version</code>.</p>
+<p>Check the channel and version in the Snap Store before installing. When Nift v4.16.0 is available in your chosen channel, its Snap uses classic confinement. Install that build with <code>sudo snap install nift --classic</code> and verify the installed version with <code>nift version</code>.</p>
 
 <pre><code class="language-bash">flatpak install --user \
   https://flathub.org/repo/appstream/cc.nift.nsm.flatpakref</code></pre>
@@ -35,7 +35,7 @@ nift commands</code></pre>
 <p>Flathub can lag a newly published GitHub release. Verify the installed version with <code>nift version</code> and use a release binary if you specifically need a newer version.</p>
 
 <pre><code class="language-bash">brew install nift</code></pre>
-<p>The Nift v4.15.0 Homebrew formula passed verification on macOS arm64 and Linux x86_64 in repository workflow run <code>49947129083</code>. Homebrew can still lag a newly published GitHub release; verify the installed version with <code>nift version</code> and consult the formula page for the version currently distributed.</p>
+<p>The Nift v4.16.0 formula is validated by the repository release workflow; verify the formula version currently distributed. Homebrew can still lag a newly published GitHub release; verify the installed version with <code>nift version</code> and consult the formula page for the version currently distributed.</p>
 <p>Uninstall with:</p>
 <pre><code class="language-bash">brew uninstall nift</code></pre>
 <p><a class="text-link" href="https://formulae.brew.sh/formula/nift" target="_blank" rel="noreferrer">Nift on Homebrew Formulae</a></p>
