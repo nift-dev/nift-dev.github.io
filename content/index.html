@@ -22,13 +22,13 @@
   <div class="home-release-inner">
     <p class="home-category">V4.18.0 / DIRECTORY-HEAVY RECONCILIATION</p>
     <h2 id="release-4-16">A million pages, and incremental builds in seconds.</h2>
-    <p>Nift v4.18.0 reconciles the Art Institute of Chicago directory-heavy incremental benchmarks, parallelises large-project sidecar-cache validation, refreshes directory-snapshot mismatches incrementally after atomic edits and ships official Linux, macOS and Windows artefacts with permanent directory-topology performance gates. Public language and template contracts are unchanged.</p>
+    <p>Nift v4.18.0 reconciles the Art Institute of Chicago directory-heavy incremental benchmarks, parallelises large-project sidecar-cache validation, refreshes directory-snapshot mismatches incrementally after atomic edits and ships official Linux, macOS and Windows artefacts with permanent directory-topology performance gates. Public language and template contracts are unchanged. All eight competitive benchmark suites were refreshed against v4.18.0 on fresh hosts; reports and raw evidence are on Nift Labs.</p>
     <div class="home-release-grid">
-      <div><h3>Incremental builds at scale</h3><p>The hierarchy fingerprint is computed once per project instead of once per page. On the 166,512-page Art Institute migration, warm no-op and status fell from timeout to about three seconds.</p></div>
+      <div><h3>Incremental builds at scale</h3><p>The hierarchy fingerprint is computed once per project instead of once per page. On the 166,512-page Art Institute migration, official v4.18.0 warm no-op is 0.94/0.95 s on Ubuntu 26.04 (1.56–2.00 s on Ubuntu 24.04 cohorts); the 684,443-route Fitzwilliam migration measures 1.91/1.96 s steady no-op on a fresh host.</p></div>
       <div><h3>Faster full generation</h3><p>Fast metadata parsing and deduplicated dependency checks improve historical website workloads while preserving exact incremental/full output and metadata equivalence.</p></div>
       <div><h3>Fully dirty rebuilds</h3><p>Fully dirty incremental builds stay close to the no-op plus forced-full baseline across content, template and nested-partial invalidation.</p></div>
       <div><h3>Hundreds of thousands of pages</h3><p>Certified through 500,000 pages and demonstrated on an exploratory 1,000,000-page build: 227 s full generation with about 1.2 GiB peak memory on a four-vCPU Linode.</p></div>
-      <div><h3>Real migrations</h3><p>Both unchanged Art Institute migrations gain faster full and incremental builds, with a 166,512-page single-page update in about three seconds.</p></div>
+      <div><h3>Real migrations</h3><p>Both unchanged Art Institute migrations gain faster full and incremental builds, with a 166,512-page atomic single-page update in about 1.9 seconds.</p></div>
     </div>
     <p class="home-release-links"><a href="https://github.com/nift-dev/nift/releases/tag/v4.18.0">v4.18.0 release notes →</a> <a href="https://lab.nift.dev/benchmarks/">Nift Labs benchmarks →</a></p>
   </div>
