@@ -22,7 +22,7 @@
   <div class="home-release-inner">
     <p class="home-category">V4.16.0 / LARGE-SCALE PERFORMANCE</p>
     <h2 id="release-4-16">A million pages, and incremental builds in seconds.</h2>
-    <p>Nift v4.16.0 removes a longstanding quadratic hierarchy-fingerprint bottleneck from incremental builds and status checks, speeds up ordinary website generation and makes large-site workflows practical through hundreds of thousands of pages. The public language and template contracts are unchanged.</p>
+    <p>Nift v4.17.0 adds a checksummed compact page-state cache and compact tracked metadata for large websites, cuts warm incremental memory and metadata footprints substantially, fixes intrinsic page members so they no longer become hierarchy consumers, and ships official Linux, macOS and Windows artefacts. Public language and template contracts are unchanged.</p>
     <div class="home-release-grid">
       <div><h3>Incremental builds at scale</h3><p>The hierarchy fingerprint is computed once per project instead of once per page. On the 166,512-page Art Institute migration, warm no-op and status fell from timeout to about three seconds.</p></div>
       <div><h3>Faster full generation</h3><p>Fast metadata parsing and deduplicated dependency checks improve historical website workloads while preserving exact incremental/full output and metadata equivalence.</p></div>
@@ -30,7 +30,7 @@
       <div><h3>Hundreds of thousands of pages</h3><p>Certified through 500,000 pages and demonstrated on an exploratory 1,000,000-page build: 227 s full generation with about 1.2 GiB peak memory on a four-vCPU Linode.</p></div>
       <div><h3>Real migrations</h3><p>Both unchanged Art Institute migrations gain faster full and incremental builds, with a 166,512-page single-page update in about three seconds.</p></div>
     </div>
-    <p class="home-release-links"><a href="https://github.com/nift-dev/nift/releases/tag/v4.16.0">v4.16.0 release notes →</a> <a href="https://lab.nift.dev/benchmarks/">Nift Labs benchmarks →</a></p>
+    <p class="home-release-links"><a href="https://github.com/nift-dev/nift/releases/tag/v4.17.0">v4.17.0 release notes →</a> <a href="https://lab.nift.dev/benchmarks/">Nift Labs benchmarks →</a></p>
   </div>
 </section>
 
