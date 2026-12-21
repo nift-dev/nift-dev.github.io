@@ -31,6 +31,8 @@ content/docs/getting-started.deps.json</code></pre>
   <div class="docs-callout"><strong>You do not need to choose one dependency style globally.</strong><p>Use automatic dependencies for normal composition, <code>\@dep</code> when the relationship belongs in the source, and <code>*.deps.json</code> when it belongs beside the tracked page as build metadata.</p></div>
 
   <h2 id="incremental-behaviour">Incremental behaviour</h2>
+<p>Adding a sidecar to a page that previously had none invalidates that page even when the sidecar declares only older files; changing the sidecar invalidates it through its recorded bytes/declaration state, and removing it is handled as a metadata change. In large modified-mode projects the sidecar's presence also keeps that page in per-page metadata rather than the consolidated eligible metadata path.</p>
+
   <p>After a successful build, user-defined dependencies are included in the page's build metadata. <code>status</code> and <code>build</code> check them using the configured <code>modified</code>, <code>hash</code> or <code>hybrid</code> mode just like dependencies discovered while rendering.</p>
 
   <h2 id="dependencies-stay-inside-the-project">Dependencies stay inside the project</h2>

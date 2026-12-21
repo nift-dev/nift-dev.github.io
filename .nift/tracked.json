@@ -554,6 +554,11 @@
       "name": "docs/asset-pipelines",
       "title": "Asset pipelines",
       "template": "templates/docs.html"
+    },
+    {
+      "name": "docs/changelog",
+      "title": "Changelog",
+      "template": "templates/docs.html"
     }
   ]
 }

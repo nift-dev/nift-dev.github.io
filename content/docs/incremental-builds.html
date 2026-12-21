@@ -90,7 +90,21 @@ nift build
 nift build --all</code></pre>
   <p><code>build --all</code> remains useful when you explicitly want a clean full pass—for example before measuring full-build performance or when you simply want every output regenerated. But it should not have to be your default response to every edit.</p>
 
-  <h2 id="continuous-updated-builds">Continuous updated builds</h2>
+  <h2 id="large-project-consolidated-metadata">Large-project consolidated metadata (v4.19)</h2>
+  <p>For large modified-mode projects (20,000 or more tracked pages by default, and not using <code>strict-values</code>), Nift stores eligible per-page dependency metadata in a single checksummed <code>.nift/public/page-cache.bin</code> database instead of creating one <code>.info.json</code> file per output. The database header bit and the <code>.nift/public/authoritative-metadata</code> marker make that authority explicit. Complex pages—pagination, a present <code>*.deps.json</code> sidecar, dynamic listing/type/absence observations, warnings, unknown-value records or unsupported overrides—retain ordinary per-page metadata. The threshold can be overridden for testing with <code>NIFT_INFO_PACK_THRESHOLD</code>.</p>
+  <h3 id="metadata-integrity-and-recovery">Metadata integrity and recovery</h3>
+  <p>Full builds publish a new compact database through a temporary file and atomic rename. Incremental builds append validated records and commit a checksummed header; the previous complete cache remains usable until that commit. Missing, truncated, corrupt, structurally invalid or duplicate records under an authoritative marker are rejected and cause a safe rebuild rather than a stale up-to-date result. Ordinary build failures keep last-good outputs; a SIGKILL or stale <code>.unfinished</code> condition is recovered automatically by the next ordinary build, which behaves like <code>nift build --repair</code>. Because build metadata is derived state, you never need to hand-edit or delete <code>.nift/public/page-cache.bin</code> to repair it.</p>
+  <h3 id="upgrade-downgrade-and-mode-changes">Upgrade, downgrade and mode changes</h3>
+  <ul>
+    <li>A v4.18 project opens normally in v4.19; a full build (<code>nift build --all</code>) or <code>--repair</code> converts eligible metadata explicitly, removes obsolete per-page files only after success and keeps complex metadata.</li>
+    <li>Opening a v4.19 authoritative project with v4.18 is detected conservatively by v4.18 because per-page metadata is missing: v4.18 rebuilds it instead of claiming the site is current. Reopening the mixed result with v4.19 detects changed metadata correctly.</li>
+    <li>If a project shrinks below the large-project threshold, switches away from <code>modified</code> mode or disables the consolidated path, Nift retires the consolidated state and regenerates ordinary metadata.</li>
+    <li>Hash and hybrid modes continue to use their per-consumer snapshots and normal per-page metadata.</li>
+  </ul>
+  <h3 id="optional-content-and-build-hooks">Optional content and build hooks</h3>
+  <p>When optional content is missing, Nift records that absence so content or a user sidecar appearing later invalidates the page instead of leaving an empty output marked current. The missing-root shortcut is disabled when per-page or discovered build hooks are present. If the content root appears while a build is running, the build does not claim stale success: it reports the race and marks affected pages for rebuild. Filesystem permission errors are not classified as missing content.</p>
+
+<h2 id="continuous-updated-builds">Continuous updated builds</h2>
   <pre><code class="language-bash">nift build --auto</code></pre>
   <p><code>build --auto</code> watches for changes and rebuilds updated outputs while you work, polling on a fixed 200 ms interval. Press <code>q</code> in an interactive terminal to stop.</p>
 

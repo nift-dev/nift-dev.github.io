@@ -1,0 +1,39 @@
+<article class="docs-article">
+<p class="docs-kicker">Release history · Changelog</p>
+<h1>Nift changelog.</h1>
+<p class="docs-lead">Release highlights for Nift v4. Each entry links to the full release notes on GitHub; the canonical release notes and certification evidence are retained in the Nift repository.</p>
+
+<h2 id="v4-19-0">v4.19.0 — Consolidated incremental metadata, lower memory and hook safety</h2>
+<p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.19.0">v4.19.0 release notes →</a></p>
+<ul>
+<li>Large modified-mode projects (20,000+ tracked pages by default) make the checksummed <code>.nift/public/page-cache.bin</code> authoritative, with the header bit and <code>.nift/public/authoritative-metadata</code> marker. Eligible pages stop creating per-page <code>.info.json</code> files; complex pages such as pagination, present user sidecars and dynamic observations keep their per-page metadata.</li>
+<li>Full publication is temp-file plus atomic rename; incremental updates validate records and preserve the previous complete cache until commit. Missing, truncated, corrupt, duplicate or non-authoritative metadata under an authoritative marker triggers rebuilding instead of trusting stale state.</li>
+<li>Full/repair conversion removes obsolete eligible metadata after success, preserves complex metadata and recovers interrupted or failed conversions. Projects moving below the metadata threshold, changing away from modified mode, or downgrading to v4.18 regenerate legacy metadata without silently serving stale output.</li>
+<li>Optional-content and build-hook safety: missing directory assumptions are not cached across per-page hooks; content/sidecars appearing later invalidate affected pages, and a content-root change observed during a build fails and marks pages for rebuild. Filesystem errors are not mistaken for missing content.</li>
+<li>Memory and performance: streamed cache checksum validation, bounded mapped-page release, streamed shard validation and flat metadata construction cut large-build allocation. On Museums Victoria agent (1,438,217 pages), full build falls from 541.37 s to 373.13 s and peak RSS from about 1,407 MiB to 865 MiB; derived metadata falls from about 5.9 GiB/1.44M files to 397 MB/8 files. On Artic (166,512 pages), full build falls from 177.51 s to 148.94 s and metadata from 166,520 files to 9; the no-op RSS regression is reduced to about 2.4%.</li>
+<li>Removed the remaining C++ TLS destructor registrations in project metadata and directory-cache hot paths and refreshed generated legacy-name metadata.</li>
+</ul>
+
+<h2 id="v4-18-0">v4.18.0 — Directory-heavy incremental reconciliation</h2>
+<p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.18.0">v4.18.0 release notes →</a></p>
+<p>Parallelised sidecar-cache validation, incrementally refreshed directory snapshots after atomic edits, introduced the streaming page-state payload hash and added directory-topology performance gates. Linux release certification passed 27/27 suites.</p>
+
+<h2 id="v4-17-0">v4.17.0 — Large-site compact metadata and incremental memory reduction</h2>
+<p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.17.0">v4.17.0 release notes →</a></p>
+<p>Introduced the compact page-state cache, compact tracked registry and optional-content mode; fixed intrinsic <code>page.*</code> hierarchy invalidation and reduced warm no-op RSS for 684,443-page Fitzwilliam migrations.</p>
+
+<h2 id="v4-16-0">v4.16.0 — Large-scale website generation performance recovery</h2>
+<p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.16.0">v4.16.0 release notes →</a></p>
+<p>Eliminated a quadratic hierarchy-fingerprint recomputation and restored large-site incremental and status performance through 500,000 pages.</p>
+
+<h2 id="v4-15-0">v4.15.0 — Performance recovery</h2>
+<p>Recovered principal performance and memory regressions while preserving Runtime 2.0 and cross-platform contracts.</p>
+
+<h2 id="v4-14-0">v4.14.0 — Compatibility repairs and developer experience</h2>
+<p>Completed the Runtime 2.0 compatibility repair programme and added conventional script function declarations and project tasks.</p>
+
+<h2 id="v4-13-0">v4.13.0 — Runtime 2.0</h2>
+<p>Introduced the native Nift runtime and VM line alongside the legacy execution contract.</p>
+
+<p class="docs-meta">For complete historical notes and certification evidence, follow the release links or browse the <a href="https://github.com/nift-dev/nift/releases">Nift GitHub releases</a>.</p>
+</article>

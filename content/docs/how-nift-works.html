@@ -277,6 +277,7 @@ Which @path targets must still exist (reqs)?
 What hashes/state were recorded for dependencies?</code></pre>
 
 <p>This metadata is internal build state rather than content you should edit manually. Its purpose is to make the next invocation cheap and explainable.</p>
+<p>In v4.19, large modified-mode projects consolidate eligible page metadata into <code>.nift/public/page-cache.bin</code> (with a small authoritative marker) instead of writing one <code>.info.json</code> per output. Complex pages keep their per-page metadata. Both forms are private derived state: <code>nift build --all</code> or <code>nift build --repair</code> can reconstruct them, and corruption is detected rather than treated as a valid current build.</p>
 
 <h2 id="8-incremental-builds-ask-why-before-doing-work">8. Incremental builds ask “why?” before doing work</h2>
 <p><code>nift build</code> does not begin by parsing every page. It first computes build reasons for tracked items. <code>nift status</code> uses the same idea but stops before writing anything.</p>
