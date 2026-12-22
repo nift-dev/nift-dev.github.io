@@ -18,22 +18,6 @@
 </div>
 </div></section>
 
-<section class="home-release" aria-labelledby="release-4-19">
-  <div class="home-release-inner">
-    <p class="home-category">V4.19.0 / CONSOLIDATED METADATA &amp; MEMORY</p>
-    <h2 id="release-4-19">Millions of files. One checksummed page cache.</h2>
-    <p>Nift v4.19.0 makes consolidated incremental metadata authoritative for large modified-mode projects, replacing millions of per-page metadata files with a compact checksummed database, reducing large-build memory and hardening conversion, corruption recovery, downgrade compatibility and optional-content/build-hook safety. Public language, template, filesystem, Runtime 2.0 and C ABI contracts remain compatible, and official Linux, macOS and Windows artifacts shipped through the release workflow.</p>
-    <div class="home-release-grid">
-      <div><h3>Authoritative compact metadata</h3><p>On the 1,438,217-page Museums Victoria agent migration, derived metadata falls from about 5.9 GiB across roughly 1.44 million files to 397 MB in <strong>8 files</strong>. The 166,512-page Art Institute migration drops from 166,520 metadata files to <strong>9 files</strong>.</p></div>
-      <div><h3>Faster full builds</h3><p>Museums Victoria agent full generation improves from 541.37 s to <strong>373.13 s</strong> (-31%) on the same host class; Art Institute full generation improves from 177.51 s to <strong>148.94 s</strong> (-16%).</p></div>
-      <div><h3>Faster incremental work</h3><p>Museums Victoria agent warm no-op improves from 7.55 s to <strong>4.89 s</strong>, and a single-page rebuild from 9.15 s to <strong>5.95 s</strong>; Art Institute warm no-op improves from 1.93 s to <strong>1.63 s</strong>.</p></div>
-      <div><h3>Lower large-build memory</h3><p>Museums Victoria agent full-build peak RSS falls from about 1,407 MiB to <strong>865 MiB</strong> (-39%). Art Institute full-build peak RSS falls from about 454 MiB to <strong>306 MiB</strong> (-33%); its no-op regression is reduced to about 2.4%.</p></div>
-      <div><h3>Safe upgrades and recovery</h3><p>Full builds convert old metadata, interrupted conversions recover automatically, corrupt or truncated caches rebuild instead of trusting stale state, complex pages retain per-page metadata, and downgrade to v4.18 is tested to regenerate missing metadata rather than serving stale output.</p></div>
-    </div>
-    <p class="home-release-links"><a href="https://github.com/nift-dev/nift/releases/tag/v4.19.0">v4.19.0 release notes →</a> <a href="https://lab.nift.dev/benchmarks/">Nift Labs benchmarks →</a> <a href="@path('docs/changelog')">Changelog →</a></p>
-  </div>
-</section>
-
 <section class="home-closing" aria-label="Why Nift">
   <div class="home-closing-inner">
     <p class="eyebrow">SMALL TOOL, STRONG GUARANTEES</p>
