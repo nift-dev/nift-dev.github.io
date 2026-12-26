@@ -93,6 +93,7 @@ nift build --auto</code></pre>
   <h2 id="track-and-manage-pages">Track and manage pages</h2>
   <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Command</th><th>What it changes</th></tr></thead><tbody>
   <tr><td><code>nift track name [title] [template]</code></td><td>Adds a tracked item. The title defaults to the final name component and the template defaults to <code>default-template</code>.</td></tr>
+  <tr><td><code>nift track --batch &lt;manifest|-&gt;</code></td><td>Applies JSON Lines tracking operations atomically: <code>add</code>/<code>track</code> and <code>ensure</code> (fields <code>name</code>, optional <code>title</code> and <code>template</code>) and <code>remove</code>/<code>untrack</code> (<code>name</code>). Names, aliases, prerequisites and template paths are validated before one compact registry rewrite; use <code>-</code> to read from standard input.</td></tr>
   <tr><td><code>nift untrack name...</code></td><td>Stops tracking items without deleting their content files.</td></tr>
   <tr><td><code>nift rm name...</code></td><td>Removes tracking plus the corresponding content and generated output.</td></tr>
   <tr><td><code>nift cp source destination</code></td><td>Copies a tracked item.</td></tr>
