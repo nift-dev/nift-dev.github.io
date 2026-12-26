@@ -87,6 +87,19 @@ architecture, and verify the result with the project's real build and tests.</co
   <p>For substantial work, treat the agent as an implementation and verification partner rather than the product authority. Humans define intent and boundaries; agents inspect, implement, build, test and return evidence; humans review the result and decide the next direction.</p>
   <p>Nift suits that workflow because its project state is inspectable and its feedback loop is fast. Checked paths, dependencies, contracts and build failures can turn assumptions into evidence instead of leaving them as prompt instructions alone. <a class="text-link" href="@path('docs/ai-development')">Read how Nift itself is developed with this approach →</a></p>
 
+  <h2 id="agent-build-workflows-v422">Build modes, incremental choices and experimental options (v4.22)</h2>
+  <p>Agents should choose the narrowest command that is safe for the task, then verify with the broader one before publishing:</p>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Goal</th><th>Command / configuration</th><th>Notes</th></tr></thead><tbody>
+    <tr><td>Full deliberate rebuild</td><td><code>nift build --all</code></td><td>Use after dependency-heavy refactors or when you want to validate every output.</td></tr>
+    <tr><td>Normal dependency-checked build</td><td><code>nift build</code></td><td>Prefer after edits unless you have a measured reason to target only a page.</td></tr>
+    <tr><td>Known affected page during development</td><td><code>nift build page-name</code></td><td>Fast for iterative work; not a global check. Finish with <code>nift build</code> or <code>nift status</code> and output checks.</td></tr>
+    <tr><td>Incremental detection</td><td><code>modified</code> (local default), <code>hash</code> (fresh checkouts/CI/cross-machine), <code>hybrid</code> (both), <code>hybrid-exp</code> (experimental opt-in)</td><td>Keep <code>modified</code> for persistent working trees; use <code>hash</code> when timestamps may be recreated. Treat <code>hybrid-exp</code> as experimental and verify output.</td></tr>
+    <tr><td>Faster large template builds</td><td><code>NIFT_VM_TEMPLATES=1 nift build</code>; gate with <code>NIFT_VM_TEMPLATES=require</code></td><td>Legacy renderer remains default. Use <code>fallback</code> plus <code>NIFT_TEMPLATE_STATS</code> to discover refused templates; small sites may be slower.</td></tr>
+    <tr><td>Bulk tracking changes</td><td><code>nift track --batch manifest.jsonl</code> or <code>... --batch -</code></td><td>Atomic validation; <code>remove</code>/<code>untrack</code> keep content and existing output. Use <code>nift rm</code> to delete content and output.</td></tr>
+    <tr><td>Large-project metadata recovery</td><td><code>nift build --all</code> or <code>--repair</code>; <code>NIFT_TRACKED_FULL_VALIDATE=1</code></td><td>Caches are derived state; never hand-edit them. Interrupted operations recover on the next normal command.</td></tr>
+  </tbody></table></div>
+  <div class="docs-callout"><strong>Verify experimental optimisations before adopting them.</strong><p>When trying the VM or <code>hybrid-exp</code>, compare generated output with the established default/never-stale reference, check admission/fallback counts, and keep experimental settings out of shared default configurations until the evidence and correctness gates are clean. Do not present experimental results as the default’s guarantees.</p></div>
+
   <h2 id="the-canonical-handover-md">The canonical HANDOVER.md</h2>
   <p>The full file is available here for reference and is mechanically checked against the downloadable <code>/HANDOVER.md</code>; the two copies are required to remain byte-identical.</p>
   <details class="handover-details">
