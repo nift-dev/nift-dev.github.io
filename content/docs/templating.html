@@ -220,4 +220,53 @@
 <h2 id="v4-1-advanced-templating">v4.1 scoped state and callables</h2>
 <p>Nift v4.1 adds optional lexical state without changing the common <code>\@input</code>/<code>\@content</code> workflow. <code>\$[x := value]</code> declares a stable inferred-type binding, <code>\$[x = value]</code> assigns an existing mutable binding, and <code>const</code>/<code>immut</code> add shallow/deep read-only forms. <code>inject(path)</code> composes expression source from files, <code>validate(schema, value)</code> composes JSON Schema validation, and <code>\@fn</code>/<code>\@fragment</code> provide value and rendered-content callables invoked through <code>\$[name(...)]</code>.</p>
 <p>See <a href="@path('docs/expressions')">Expressions</a> for the complete v4.1 language surface.</p>
+
+  <h2 id="opt-in-template-vm">Opt-in template VM (v4.22)</h2>
+  <p>The legacy template renderer remains the default. Nift v4.22 also ships an optional Runtime 2.0 bytecode template renderer controlled by the <code>NIFT_VM_TEMPLATES</code> environment variable. It is an execution engine for the same template language—not a different syntax or template model—and refuses templates it cannot compile or admit rather than guessing.</p>
+
+  <h3 id="enable-template-vm">Enable it for full, incremental and targeted builds</h3>
+  <p>The variable applies to each invocation, so use the same opt-in whenever those build modes should share the VM renderer:</p>
+  <pre><code class="language-bash"># Full rebuild
+NIFT_VM_TEMPLATES=1 nift build --all
+
+# Incremental build
+NIFT_VM_TEMPLATES=1 nift build
+
+# Targeted build (tracked name shown as / in the site root; substitute a page name)
+NIFT_VM_TEMPLATES=1 nift build /</code></pre>
+  <p>For a persistent shell session, export it once and unset it to return to the default renderer:</p>
+  <pre><code class="language-bash">export NIFT_VM_TEMPLATES=1
+nift build
+unset NIFT_VM_TEMPLATES</code></pre>
+  <p>On Windows PowerShell:</p>
+  <pre><code class="language-powershell">$env:NIFT_VM_TEMPLATES = "1"
+nift build
+Remove-Item Env:NIFT_VM_TEMPLATES</code></pre>
+  <p>Nift does not read <code>NIFT_VM_TEMPLATES</code> from <code>.nift/config.json</code>; it is an environment opt-in. In CI, set it on the build step; in shells, prefer an explicit per-command prefix unless the entire session is meant to use the VM.</p>
+
+  <h3 id="template-vm-modes">Exact behaviour of <code>1</code>, <code>fallback</code> and <code>require</code></h3>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Value</th><th>Behaviour</th><th>Use when</th></tr></thead><tbody>
+  <tr><td>unset</td><td>Legacy renderer (default).</td><td>Normal projects, small sites and unfamiliar templates.</td></tr>
+  <tr><td><code>1</code></td><td>Enables the VM. An unadmitted template is a build error for that page; there is no silent fallback. In the released v4.22.0 binary <code>1</code> and <code>require</code> have the same template admission/fallback behaviour.</td><td>Testing the VM on a template expected to be admitted.</td></tr>
+  <tr><td><code>require</code></td><td>Same strict admission behaviour as <code>1</code>, with the intent stated explicitly.</td><td>Correctness/CI gates and checking that no page falls back to legacy.</td></tr>
+  <tr><td><code>fallback</code></td><td>Enables the VM, but if admission is refused <em>before VM execution has begun</em>, Nift renders that template with the legacy renderer instead. Fallback is refused once VM execution has started, to avoid repeating observable host effects; a later lazy failure can therefore still be an error.</td><td>Incremental adoption and measuring admission/fallback frequency.</td></tr>
+  </tbody></table></div>
+  <div class="docs-callout"><strong>Use exact values.</strong><p>Only the exact strings <code>1</code>, <code>require</code> and <code>fallback</code> enable the VM. A typo such as <code>NIFT_VM_TEMPLATES=requre</code> is treated as disabled and runs legacy silently. Check that every opt-in spelling is exact.</p></div>
+
+  <h3 id="template-vm-admission">Admission, fallback and compatibility</h3>
+  <p>Admission is per template unit, not per page: a compiled template is shared by the pages that use it. Supported constructs include the ordinary template language, nested <code>\@input</code> partials, conditionals, loops, branches over metadata values, <code>inject</code>/<code>\@json</code> data composition and <code>\@path</code>/<code>\@input</code> inserts resolved when executed. Templates using unsupported directives, expression shapes, ambiguous shadowing or runtime-dependent behaviour are refused with a reason such as <code>template-directive-unadmitted</code>, <code>template-value-unadmitted</code> or <code>template-condition-unadmitted</code>; a template is not partially executed on the VM after an admission refusal.</p>
+  <p>The VM is intentionally conservative. Some valid legacy templates—especially complex compound expressions or unusual cross-partial variable patterns—remain unadmitted, and some lazy failures after execution has begun cannot fall back. <code>fallback</code> is therefore a safe adoption path for pre-execution refusals, not a promise that every template can use the VM or that fallback always rescues a runtime failure. Do not assume VM admission implies anything about a third-party template until you have verified it with <code>require</code> and output comparison.</p>
+
+  <h3 id="diagnose-refused-templates">Diagnose refused templates safely</h3>
+  <p>First run the build with <code>NIFT_VM_TEMPLATES=fallback</code> and collect per-template statistics to see which templates refused and why:</p>
+  <pre><code class="language-bash">NIFT_VM_TEMPLATES=fallback NIFT_TEMPLATE_STATS=/tmp/nift-vm-stats.jsonl \
+  nift build --all</code></pre>
+  <p><code>NIFT_TEMPLATE_STATS</code> writes JSON Lines records with fields such as <code>page</code>, <code>ok</code>, <code>fallback</code>, <code>message</code>, <code>compiles</code>, <code>cache_hits</code>, <code>vm_executions</code>, <code>compile_us</code>, <code>lookup_us</code> and <code>execute_us</code>. A fallback record's <code>message</code> contains the refusal reason and the build error names the template/source location. Fix the template if practical, or accept legacy fallback for that template; then rerun with <code>NIFT_VM_TEMPLATES=require</code> and fail the gate if any page reports fallback, errors or output divergence.</p>
+  <p>When correctness matters, compare the complete generated output from the VM build with the same build under the default renderer (byte-for-byte for deterministic templates). For deliberately variable output, define an explicit contract for that variability rather than treating a digest mismatch as a VM defect.</p>
+
+  <h3 id="template-vm-performance">Performance characteristics and when to use it</h3>
+  <p><strong>Benchmark evidence from the v4.22 refresh:</strong> On the refreshed v4.22.0 campaign, six representative museum templates at 50,000 pages each were 100% admitted, produced byte-identical output and built 38–52% faster under the VM (for example NHM faithful 14.09 s → 6.73 s; Smithsonian faithful 15.09 s → 7.51 s). A controlled repeated-loop workload was ~20% faster, complex contexts ~7% faster and a conditional-input workload ~11% slower; simple 50–10,000-page sites were roughly parity. Content-heavy pages with large page bodies were markedly slower under the VM (200 pages: 48 ms legacy versus 242 ms VM) because page content is compiled per page—compile time dominated the work. Museum incremental and targeted builds were also close to parity (roughly 0.2–0.34 s incremental, 15–36 ms targeted), so the VM’s clearest win is full/near-full generation of many pages sharing admitted templates. Peak memory was similar (wait4 RSS within a few MiB; exact cgroup peak ~1–3% higher on the museum workloads). These are measured, workload-specific results, not a universal speedup.</p>
+  <p>The crossover matters more than a single headline number. On large, repeatedly rendered template sets the compiled template is amortised and the VM can be materially faster. On very small sites or content-heavy pages dominated by copying/rendering large content, compilation and VM dispatch overhead can make it slower. Admission also matters: templates that fall back still pay rejection/lookup overhead, so measure your own workload and choose the setting deliberately.</p>
+  <div class="docs-callout"><strong>Why the legacy renderer remains the default.</strong><p>It is the established compatibility oracle, every valid template renders there, and small or unusual projects do not necessarily benefit from bytecode compilation. The VM is an opt-in tool for workloads that match its admitted surface and amortise compilation; a measured win on a large corpus is not a universal default.</p></div>
+  <p>Recommended practice: start with the default renderer. For a large template-driven site, run a controlled comparison with <code>NIFT_TEMPLATE_STATS</code> and full output equivalence, adopt <code>NIFT_VM_TEMPLATES=1</code> when it wins and admission is clean, keep <code>require</code> in correctness gates, and use <code>fallback</code> when you need to roll out gradually and track refused templates rather than failing the whole build.</p>
 </article>

@@ -101,6 +101,29 @@ nift build --auto</code></pre>
   </tbody></table></div>
   <p>Tracked and destination names cannot escape through a <code>..</code> path component. <code>del</code>, <code>copy</code> and <code>move</code> are accepted aliases for <code>rm</code>, <code>cp</code> and <code>mv</code>.</p>
 
+  <h3 id="batch-tracking-examples">Batch tracking example</h3>
+  <p><code>nift track --batch</code> applies all operations atomically: validation of names, aliases, prerequisites and template paths happens before the registry rewrite, and a malformed or duplicate operation leaves the existing registry unchanged.</p>
+  <pre><code class="language-bash">cat &gt; .nift/tracking-batch.jsonl &lt;&lt;'EOF'
+{"op":"add","name":"docs/new-page","title":"New page","template":"templates/docs.html"}
+{"op":"ensure","name":"docs/getting-started","title":"Getting started"}
+{"op":"remove","name":"docs/retired-page"}
+EOF
+
+nift track --batch .nift/tracking-batch.jsonl
+
+# Or stream a manifest from another tool:
+printf '%s\n' '{"op":"ensure","name":"docs/from-tool","title":"From tool"}' \
+  | nift track --batch -</code></pre>
+  <p><code>add</code>/<code>track</code> and <code>ensure</code> add or refresh a registry entry; <code>remove</code>/<code>untrack</code> stop tracking it. As with <code>nift untrack</code>, a tracked-entry removal does not delete the content file or any previously generated output; use <code>nift rm</code> when you want both content and generated output removed, or remove the output deliberately through your deployment workflow. Batch tracking uses the same transactional indexed registry as individual tracking mutations.</p>
+  <p>On very large registries, a small batch of additions/deletions is much cheaper than loading and rewriting everything, but a manifest that changes hundreds or thousands of entries still scales with registry size because the registry is rewritten once. Split very large bulk imports into appropriately sized batches and check timing on your project. See <a class="text-link" href="@path('docs/incremental-builds')">Incremental builds</a> for cache format, recovery and validation details.</p>
+
+  <h3 id="targeted-build-behaviour">Targeted build behaviour</h3>
+  <p><code>nift build name...</code> builds only the requested tracked pages, using the indexed metadata/lazy targeted loader for eligible modified/hash/hybrid projects. It validates the tracked source state, materialises only the requested records and appends results to a bounded checksummed delta overlay for the next full merge. A source-digest mismatch, missing or corrupt cache/index/overlay, or forced validation falls back to the full loader and rebuilds safely.</p>
+  <p>A targeted build is not a substitute for a global dependency check: changes outside the requested pages' dependency sets are not reconciled for omitted pages. Use targeted builds during development or for known affected pages, and run ordinary <code>nift build</code> or <code>nift status</code> before publishing or whenever shared templates, configuration or many dependencies changed.</p>
+
+  <h3 id="recovery-and-validation">Metadata recovery and validation</h3>
+  <p>All caches under <code>.nift/public/</code> and the indexed tracking metadata are reconstructable derived state. An interrupted build or tracking mutation is recovered by the next ordinary command (or explicitly with <code>nift build --repair</code>); do not hand-edit cache files. Corruption, truncation and checksum/source mismatches are detected and rebuilt rather than reported as up to date. Set <code>NIFT_TRACKED_FULL_VALIDATE=1</code> to force the full source-digest validation path instead of relying on the settled-source witness.</p>
+
   <h2 id="watch-directories">Watch directories</h2>
   <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
   <tr><td><code>nift watch directory [content-ext] [template] [output-ext]</code></td><td>Adds a watched directory, using supplied rules or project defaults.</td></tr>

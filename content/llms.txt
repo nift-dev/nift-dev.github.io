@@ -29,6 +29,15 @@ Nift is itself an official command-line tool. Install and run the `nift` executa
 - [GitHub repository](https://github.com/nift-dev/nift)
 
 
+## Build modes and v4.22 options
+
+- Build commands: `nift build --all` (full), `nift build` (dependency-checked incremental), `nift build <name...>` (explicit targeted pages), `nift status` (dry-run reasons).
+- Incremental modes: `modified` (local timestamps), `hash` (portable content identity for fresh checkouts/CI/cross-machine), `hybrid` (both signals), and experimental opt-in `hybrid-exp` (metadata fingerprints with hash reconciliation; validate before relying on it).
+- Opt-in template VM: `NIFT_VM_TEMPLATES=1`, `fallback` or `require`; legacy renderer remains default. `fallback` covers admission refusals before VM execution; `require` is the strict correctness gate. `NIFT_TEMPLATE_STATS=<path>` diagnoses admission/fallback.
+- Batch tracking: `nift track --batch <manifest|->` applies atomic JSON Lines add/ensure/remove/untrack operations. `untrack`/batch remove keep content and existing output; `nift rm` removes content and output.
+- Large-project metadata: V6 caches upgrade v4.21 V5 caches; `.nift` metadata is reconstructable; interrupted builds/mutations recover on the next normal command or `nift build --repair`; `NIFT_TRACKED_FULL_VALIDATE=1` forces full digest validation.
+- See [Incremental builds](https://nift.dev/docs/incremental-builds.html), [Templating](https://nift.dev/docs/templating.html) and [Commands](https://nift.dev/docs/commands.html) for exact contracts and limitations.
+
 ## Nift scripting/runtime
 
 Nift also provides a native scripting/runtime layer: direct `nift file.f` execution, the persistent `nift` shell, `-e`/`-c`/`-i`, stdin source via `nift -`, `cmd`/`args`, environment/OS/target inspection, POSIX job control, native threads, mutex-protected shared state, a bounded native async/await pool, an explicitly typed C-ABI FFI, and an embeddable C++/C-ABI runtime with maintained Go/Python/Node/C# bindings. These capabilities complement Nift's website build role; they do not turn nift.dev itself into a hosted application API.
