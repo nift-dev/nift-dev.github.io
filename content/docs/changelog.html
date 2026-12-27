@@ -3,6 +3,17 @@
 <h1>Nift changelog.</h1>
 <p class="docs-lead">Release highlights for Nift v4. Each entry links to the full release notes on GitHub; the canonical release notes and certification evidence are retained in the Nift repository.</p>
 
+<h2 id="v4-23-0">v4.23.0 — Batch tracking scaling, VM configuration and mature hybrid</h2>
+<p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.23.0">v4.23.0 release notes →</a></p>
+<ul>
+<li>Batch tracking additions now update a net-delta overlay instead of materialising and rewriting the entire registry when crossing the old 2,048-operation compaction threshold. On a 10-million-page Linode fixture, adding 1,000 pages with 2,000 existing overlay operations fell from 122.2 s / 2.86 GiB (v4.22) to 0.22 s / 10.4 MiB; adding 5,000 took 1.08 s instead of exceeding 180 s. Trailing batch removals were also changed from quadratic span scans to linear processing.</li>
+<li><code>hybrid</code> is now the metadata-filtered implementation previously exposed as <code>hybrid-exp</code>; <code>hybrid-exp</code> remains a backwards-compatible alias. Fingerprints are only stamped from metadata captured with the observed bytes, directory dependencies compare content hashes, and earlier experimental stamp tokens or pre-fingerprint hybrid metadata are verified or rebuilt safely. The mode avoids unnecessary cross-machine rebuilds when timestamps change without content changes.</li>
+<li>Projects can select the template renderer with <code>"template-engine": "legacy" | "vm" | "vm-strict"</code> in <code>.nift/config.json</code>; legacy remains the default. <code>NIFT_VM_TEMPLATES</code> remains the explicit environment override. Switching engines invalidates cached page metadata, and the embedded Engine honours the configured engine.</li>
+<li>Fixed Smithsonian nested multiline VM indentation (382 spaces in legacy, previously 735 in the VM) with exact-byte regression coverage for nested loops, conditionals, line endings and all build modes. VM rendering remains opt-in because content-heavy workloads can be materially slower.</li>
+<li>Global incremental validation now scales better on high-fan-out projects (such as 256-shard catalogue layouts): the bounded directory-fd cache no longer opens/closes a directory descriptor on every dependency check when its fan-out exceeds the cache, and a read-only authoritative fast path validates clean <code>modified</code> projects for <code>build</code> and <code>status</code> without materialising the full tracked registry. Any dirty or unsupported state falls back to the conventional validator. Controlled 1M-page synthetic no-op measurements fell from 4.70 s / 282 MiB to 1.77 s / 114 MiB.</li>
+<li>Hardened POSIX/FreeBSD whole-file reads with validated descriptors for regular files while preserving stream semantics for special files, and added focused FreeBSD 14.5 certification. No public language, filesystem, Runtime 2.0 or C ABI contract changes; existing configuration remains valid.</li>
+</ul>
+
 <h2 id="v4-22-0">v4.22.0 — Faster tracking, metadata validation and opt-in template VM</h2>
 <p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.22.0">v4.22.0 release notes →</a></p>
 <ul>
