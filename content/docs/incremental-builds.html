@@ -82,7 +82,7 @@ checkout hash = Y  → content changed</code></pre>
         <tr><td>Content changed with mtime preserved</td><td>not guaranteed; observed stale output</td><td>rebuilds (hash)</td><td>rebuilds (metadata mismatch + hash)</td></tr>
         <tr><td>Page added/removed/renamed; dependency added/removed</td><td>affected page only</td><td>affected page only</td><td>affected page only (dependency reconciliation on next build)</td></tr>
       </tbody></table></div>
-  <p>For practical correctness gates, treat <code>modified</code> as the fast persistent-local default, <code>hash</code> as the unconditional portable content-identity choice, and <code>hybrid</code> as the recommended portable cross-machine mode. Interrupted builds in all modes recover through the next ordinary <code>nift build</code>; verified output matches a clean full build after SIGKILL and recovery.</p>
+  <p>For practical correctness gates, treat <code>modified</code> as the fast persistent-local default, <code>hash</code> as the unconditional portable content-identity choice, and <code>hybrid</code> as the recommended portable cross-machine mode. Gracefully cancelled builds resume through the next ordinary <code>nift build</code>; unexpectedly terminated builds (including SIGKILL) are recovered conservatively by the next build with verified output matching a clean full build.</p>
 
   <h3 id="hash-state-is-build-state">Hash state is build state</h3>
   <p>Hash mode is strongest when the stored hashes from the last successful build cross the environment boundary too. If they are absent, Nift conservatively treats dependencies as changed and establishes fresh state during a successful build. In ephemeral CI, cache or restore the relevant <code>.nift</code> state when you want unchanged builds to retain their incremental advantage.</p>
@@ -127,6 +127,21 @@ NIFT_VM_TEMPLATES=1 nift build</code></pre>
     <div><h2 id="quieter-machines">Quieter machines</h2><p>On larger projects, avoiding repeated full rebuilds can also mean fewer needless CPU spikes and, yes, less time listening to your laptop/NUC fans announce that you changed one paragraph. XD</p></div>
     <div><h2 id="scales-with-the-dependency-graph">Scales with the dependency graph</h2><p>A project does not need to rebuild as one indivisible blob. Shared changes can fan out where needed while isolated changes stay isolated.</p></div>
   </div>
+
+  <h2 id="full-build-memory-v424">Full-build memory (v4.24)</h2>
+  <p>v4.24 removes several avoidable per-page full-build memory costs identified in large Smithsonian-scale migrations: dependency statuses are retained only for hybrid metadata certification, each page's own content is kept in a per-page buffer rather than the build-wide shared template/data cache, finalisation no longer faults the whole page-cache to remove non-existent metadata files, and worker read caches are released before page-cache consolidation. In controlled Linode tests, peak RSS on a 100,000-page full build fell from 113,976 KiB (v4.23) to 64,480 KiB, on a 1,000,000-page build from 837,348 KiB to 501,400 KiB, and on a 5,000,000-page build from 5.04 GiB to 2.80 GiB (-44%).</p>
+
+  <h2 id="cancelling-and-resuming">Cancelling and resuming builds (v4.24)</h2>
+  <p>Press <strong>Ctrl-C</strong> during an ordinary <code>nift build</code> (or send SIGINT/SIGTERM on POSIX, or Ctrl-C/Ctrl-Break on Windows) to request safe cancellation. Nift stops scheduling new pages, finishes or safely abandons in-flight work, commits output and metadata for completed pages, records unfinished pages as pending in <code>.nift/failed.json</code>, releases the build lock and <code>.nift/.unfinished</code>, and exits with status 130 (SIGINT/Ctrl-C) or 143 (SIGTERM).</p>
+  <pre><code class="language-bash">nift build
+# Press Ctrl+C to cancel safely.
+
+nift build
+# Continue outstanding work.</code></pre>
+  <p>A plain <code>nift build</code> resumes only the remaining pages. Forced <code>--all</code> pages that were already clean are recorded as pending and rebuilt; ordinary dirty pages remain dirty through their normal dependency reasons. A targeted <code>nift build &lt;name&gt;</code> after an interrupted global build keeps unrelated pending global work intact, while a cancelled targeted or multi-target build records its own unfinished targets. Source, template, configuration and dependency changes made between cancellation and resumption are detected normally.</p>
+  <p>Build hooks and external commands are terminated on cancellation; Nift's interruptible <code>sleep()</code> and template/script loops stop promptly. A second Ctrl-C/SIGTERM forces immediate termination, and a bounded grace fallback aborts an uncooperative native call. Either forced path leaves <code>.nift/.unfinished</code>, so the next build runs the conservative automatic repair. <code>nift build --repair</code> remains the explicit comprehensive recovery command.</p>
+  <div class="docs-callout"><strong>Unexpected termination is still conservative.</strong><p>SIGKILL, out-of-memory termination, an agent or OS crash, or power loss cannot run the cancellation path. They leave <code>.nift/.unfinished</code>; the next <code>nift build</code> detects it and runs the existing full-rebuilding recovery (the same as <code>nift build --repair</code>) with a loud warning. Graceful cancellation is the resumable path; finer-grained SIGKILL checkpointing is not claimed. <code>nift build --auto</code> keeps its watcher contract: a signal while watching stops it cleanly after the current pass.</p></div>
+  <p>Interrupting during <code>--repair</code> or automatic recovery keeps <code>.nift/.unfinished</code> so the next build re-runs conservative repair rather than trusting half-reconstructed derived state. Detection of arbitrary byte corruption of an existing output remains outside <code>modified</code>-mode validation; missing output and corrupt or missing page metadata are detected and rebuilt.</p>
 
   <h2 id="build-vs-build-all">Incremental vs full build</h2>
   <pre><code class="language-bash"># Normal development (incremental)
