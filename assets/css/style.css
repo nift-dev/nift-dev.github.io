@@ -400,5 +400,6 @@ html[data-theme="light"] .about-closing-art p { color:#596873; border-left-color
 @media(max-width:900px){.docs-layout{width:100%;min-width:0}}
 
 .docs-article code{overflow-wrap:anywhere;}
+.docs-article p,.docs-article li{overflow-wrap:anywhere;}
 .docs-callout p{overflow-wrap:anywhere;}
 .getting-paths>a{min-width:0;overflow-wrap:anywhere;}
