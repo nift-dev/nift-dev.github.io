@@ -1,0 +1,41 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Trust, portability and limits</p>
+  <h1>Security, portability and limitations.</h1>
+  <p class="docs-lead">A shared local cache is an execution cache, not a trust boundary on its own. Understand namespace isolation, deterministic-task responsibilities, portability limits and what is intentionally deferred.</p>
+
+  <h2 id="determinism">Task-author responsibilities</h2>
+  <div class="docs-callout"><strong>Only cache deterministic tasks with complete declarations.</strong><p>Nift cannot prove that an arbitrary command is deterministic. Declare every input that can affect the result (files, arguments, environment, toolchain fingerprints) and leave <code>cache</code> off for deployments, network services, commands reading undeclared external state, or tasks with non-deterministic output.</p></div>
+  <p>Nift revalidates the full fingerprint after a successful command and refuses to publish/record state if inputs changed during execution. It still cannot detect undeclared side effects or machine-specific bytes embedded inside artifacts.</p>
+
+  <h2 id="trust">Shared-cache trust and namespaces</h2>
+  <ul>
+    <li>Without <code>task-cache-namespace</code>, the default namespace is derived from the Git common directory (shared by linked worktrees, distinct between repositories) or the canonical project root outside Git.</li>
+    <li>Unrelated projects sharing a cache directory are isolated unless they explicitly configure the same namespace. Treat a shared namespace as an explicit trust decision.</li>
+    <li>Content-addressed integrity proves bytes match their digest, not that a trusted process produced them. Do not let untrusted pull requests write into a namespace consumed by trusted jobs; use isolated namespaces or read-only/isolated caches.</li>
+    <li>Cache manifests do not retain task stdout/stderr by default. <code>task-cache-retain-logs: true</code> stores truncated logs in manifests and should not be enabled for tasks that print secrets. Declared environment values are hashed and never stored in manifests/reports.</li>
+  </ul>
+
+  <h2 id="paths">Path and filesystem safety</h2>
+  <p>Inputs, outputs, script paths and working directories must be project-relative. Absolute paths, parent traversal, drive/colon paths, wildcard/control characters in manifests, trailing-dot/space path confusion, and <code>.nift</code>/<code>.git</code> outputs are rejected. Recursive scans skip <code>.nift</code>, <code>.git</code> and the configured task-cache directory. Restoration rejects symlink ancestors and malformed/duplicate manifest entries; artifacts are copied rather than hard-linked so mutated restored files cannot poison the cache.</p>
+  <p>Nift assumes the project workspace is not concurrently mutated by untrusted local processes during restoration/removal. Realpath checks before restore prevent ordinary symlink escapes, not an adversarial same-user TOCTOU attacker.</p>
+
+  <h2 id="portability">Portability</h2>
+  <ul>
+    <li>The host platform/architecture/pointer width and script-runtime domain are part of every cache key. Entries are not shared across Linux, macOS, Windows and FreeBSD.</li>
+    <li><code>portable: true</code> excludes the absolute project root from the key so worktrees and checkouts with identical inputs can share entries. Set <code>portable: false</code> when outputs embed absolute paths (debug info, generated configuration, executable scripts).</li>
+    <li>Nift cannot detect absolute paths embedded inside compiler or tool outputs automatically.</li>
+    <li>Directory modes/timestamps, ACLs and extended attributes are not preserved; regular-file executable modes, directories and symlinks are.</li>
+  </ul>
+
+  <h2 id="limits">Limitations and deferred work</h2>
+  <ul>
+    <li>Remote/distributed caching and distributed execution are deferred (not implemented in v4.25). The local <code>v1/</code> cache layout is versioned for a future backend; see the architecture notes in the repository <code>docs/TASKS.md</code>.</li>
+    <li>Resource declarations are scheduling estimates only; Nift does not enforce OS memory limits or coordinate budgets across separate processes.</li>
+    <li>Stateless stale-output cleanup depends on recorded local task state; deleting <code>.nift/tasks</code> makes Nift conservatively leave unknown files in output directories.</li>
+    <li>Cache storage limits are best-effort per namespace by default; other namespaces and shared objects can keep physical usage above a small limit. Use <code>--all-namespaces</code> for a whole-store prune.</li>
+    <li>Legacy command-string tasks keep historical forwarding/cancellation semantics with bounded escalation if a child ignores signals; structured tasks use cooperative cancellation and process-group cleanup.</li>
+    <li>Task watch mode, dynamically generated JSON graphs and critical-path scheduling are not implemented; use native Nift scripts and <code>nift build --auto</code> for website watch mode.</li>
+    <li>Platform certification limits are recorded in the release engineering evidence; do not assume uncertified platform behaviour.</li>
+  </ul>
+  <p class="docs-meta">See <a href="@path('docs/tasks/reference')">Reference</a> for CLI/config fields and <a href="@path('docs/tasks/artifacts')">Artifact storage and restoration</a> for integrity mechanics.</p>
+</article>

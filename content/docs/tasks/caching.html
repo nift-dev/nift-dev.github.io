@@ -1,0 +1,36 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Local content-addressed cache</p>
+  <h1>Caching and artifact restoration.</h1>
+  <p class="docs-lead">Result caching is opt-in and separate from incremental execution. Matching task identity and inputs can restore a previously completed result instead of running the command again, whether the result was files or an outputless success.</p>
+  <h2 id="how-it-works">How it works</h2>
+  <pre><code class="language-bash"># A -> execute and cache
+# B -> execute and cache
+# A again -> restore A's result from cache
+nift run build --json</code></pre>
+  <p>The cache key includes task configuration, command/script text (and script contents), arguments, declared environment hashes, <code>envInputs</code>, toolchain probe outputs, every input path/size/content hash, dependency result fingerprints, platform/architecture and cache format version. <code>portable: false</code> adds the absolute project root. Discovery order, branch names and irrelevant timestamps do not affect the key.</p>
+  <h2 id="storage">Storage and restoration</h2>
+  <p>By default the cache lives in <code>.nift/task-cache/</code> with a versioned layout (<code>v1/</code>): content-addressed objects, verified JSON manifests, per-key locks and maintenance locks. Objects are written via temporary files and atomic renames. Restoration verifies the manifest identity, declared containment, object size and SHA-256 while staging into temporary siblings and installing atomically.</p>
+  <ul>
+    <li>A key that matches a previous execution with outputs already present is skipped as <code>up-to-date</code> without copying cached artifacts.</li>
+    <li>A cache hit restores files, executable mode bits, directory trees, empty directories and symlinks.</li>
+    <li>Modified or deleted outputs are restored when the key matches.</li>
+    <li>Corrupt manifests/objects are detected, the affected entry is invalidated and the task executes again with a <code>cache-corrupt</code> reason.</li>
+    <li>Failed, interrupted and cancelled tasks never publish a successful cache entry.</li>
+  </ul>
+  <h2 id="correctness-rules">Cache correctness rules</h2>
+  <div class="docs-callout"><strong>Caching is opt-in for deterministic tasks only.</strong><p>Describe every input that can change the result (files, arguments, environment, toolchain). Tasks with network access, deployments, external mutable services, hidden machine state or non-deterministic outputs must leave <code>cache: false</code>. Nift cannot infer determinism or prevent a task from reading undeclared state.</p></div>
+  <p>File timestamps are not used as portable identity; content hashes are. However, the local no-change fast path checks output metadata (including local mtime) before skipping, and content hashing is computed for inputs on every invocation — content changes are detected even when timestamps are preserved.</p>
+  <h2 id="outputless-and-logs">Outputless tasks and logs</h2>
+  <pre><code class="language-json">{
+  "test": {
+    "command": "pytest -q",
+    "inputs": ["src/**", "tests/**", "pyproject.toml"],
+    "cache": true
+  }
+}</code></pre>
+  <p>Outputless results record exit status, original duration, fingerprint and success. Task stdout/stderr is captured for the invoking report but <strong>not persisted in cache manifests by default</strong>. Set <code>task-cache-retain-logs: true</code> only for tasks whose output is safe to retain; manifests are readable in shared caches.</p>
+  <h2 id="storage-limits">Storage limits</h2>
+  <p>Set <code>task-cache-max-bytes</code> (or <code>NIFT_TASK_CACHE_MAX_BYTES</code>) to bound cached data. When a positive limit is configured, a successful task invocation runs an automatic namespace-local prune pass after completion (failed, cancelled and dry-run invocations do not auto-prune); <code>nift cache prune</code> remains available for explicit maintenance, <code>--all-namespaces</code> and overrides. The limit is best-effort per namespace rather than a strict disk quota: other namespaces and shared objects are not evicted by a local prune, so physical usage can exceed a small limit. Evicting a cache entry never removes already-produced task outputs from your project.</p>
+  <h2 id="portability">Portability</h2>
+  <p>The host platform is always part of the key. Set <code>portable: false</code> when outputs embed absolute paths (debug information, generated configuration, scripts). Nift cannot detect embedded paths or machine-specific bytes automatically. Sharing between platforms or unrelated projects is not done automatically; see <a href="@path('docs/tasks/shared-caches')">Shared caches</a>.</p>
+</article>

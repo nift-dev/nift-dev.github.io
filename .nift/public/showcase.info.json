@@ -30,6 +30,7 @@
     "public/contact.html",
     "public/developers.html",
     "public/docs.html",
+    "public/docs/tasks/overview.html",
     "public/docs/three-primitives.html",
     "public/docs/why-nift.html",
     "public/examples.html",

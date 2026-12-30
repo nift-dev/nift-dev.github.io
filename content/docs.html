@@ -49,6 +49,18 @@
     <a href="@path('docs/project-structure')"><span>Structure</span><h2>Project layout</h2><p>See how <code>content/</code>, <code>templates/</code>, <code>public/</code> and the rest of your repository can fit together.</p></a>
   </div>
 
+  <h2>Coordinate builds, tests and agents with tasks.</h2>
+  <p>Nift tasks coordinate existing tools with dependency graphs, incremental skipping, content-addressed result reuse and shared caches for Git worktrees.</p>
+  <div class="docs-step-grid">
+    <a href="@path('docs/tasks/overview')"><span>Tasks</span><h2>Task runner overview</h2><p>What Nift tasks provide, how they relate to website builds and where to start.</p></a>
+    <a href="@path('docs/tasks/getting-started')"><span>Setup</span><h2>Getting started</h2><p>Create a task-only project with <code>nift init --tasks</code> and run your first tasks.</p></a>
+    <a href="@path('docs/tasks/examples')"><span>Examples</span><h2>Practical examples</h2><p>Python, C++, TypeScript, agentic worktrees, CI and website workflows.</p></a>
+    <a href="@path('docs/tasks/dependencies')"><span>Graphs</span><h2>Dependencies &amp; scheduling</h2><p>Declare prerequisite graphs, parallel work and resource estimates.</p></a>
+    <a href="@path('docs/tasks/caching')"><span>Caching</span><h2>Caching &amp; restoration</h2><p>Reuse deterministic results and restore verified artifacts safely.</p></a>
+    <a href="@path('docs/tasks/shared-caches')"><span>Multi-agent</span><h2>Shared worktree caches</h2><p>Share a cache across worktrees and deduplicate concurrent identical tasks.</p></a>
+    <a href="@path('docs/tasks/diagnostics')"><span>Observability</span><h2>JSON reports &amp; explain</h2><p>Inspect decisions with dry-run, explain and structured reports.</p></a>
+  </div>
+
   <h2>Build scripts and applications with the native runtime.</h2>
   <p>Nift is also a supported scripting and embedding runtime: run standalone programs, automate projects, use real native concurrency, call typed C libraries, or host persistent Nift Engines inside an application.</p>
   <div class="docs-step-grid">

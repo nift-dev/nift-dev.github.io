@@ -3,6 +3,17 @@
 <h1>Nift changelog.</h1>
 <p class="docs-lead">Release highlights for Nift v4. Each entry links to the full release notes on GitHub; the canonical release notes and certification evidence are retained in the Nift repository.</p>
 
+<h2 id="v4-25-0">v4.25.0 — Dependency-aware task runner, caching and agentic workflows</h2>
+<p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.25.0">v4.25.0 release notes →</a></p>
+<ul>
+<li>Added a general-purpose task runner in <code>.nift/config.json</code>: structured command or native-script tasks, validated dependency graphs, parallel workers, multiple roots <code>nift run --roots …</code>, fail-fast/keep-going and CPU/memory scheduling estimates.</li>
+<li>Added declared inputs/outputs, content fingerprints, fast local up-to-date skips, opt-in content-addressed result caching, verified artifact restoration (files, executable modes, directories, symlinks), outputless task caching, corruption fallback and stale-output cleanup.</li>
+<li>Added shared local caches across Git worktrees with derived namespaces, explicit cross-project namespaces, per-key in-flight deduplication, cancellation while waiting, failure propagation and maintenance locks for <code>cache status|verify|prune|clean</code>.</li>
+<li>Added <code>nift tasks [--json] [--graph]</code>, <code>--dry-run</code>, <code>--explain</code>, parameterised task args, structured JSON reports, <code>--cache-dir</code>/<code>--max-bytes</code>, opt-in log retention and task-only projects via <code>nift init --tasks</code>.</li>
+<li>Website builds remain isolated: paired syscall audits show identical file syscalls and zero task-cache/state access, with byte-identical 10k/100k-page outputs and website performance/RSS preserved within thresholds.</li>
+<li>Remote/distributed caching, distributed execution, OS-enforced resource limits, watch mode, dynamic task graphs and critical-path scheduling remain explicitly deferred. See <a class="text-link" href="@path('docs/tasks/reference')">Tasks reference</a> and <a class="text-link" href="@path('docs/tasks/security')">limitations</a>.</li>
+</ul>
+
 <h2 id="v4-24-0">v4.24.0 — Portability, targeted scaling and safe build cancellation</h2>
 <p><a class="text-link" href="https://github.com/nift-dev/nift/releases/tag/v4.24.0">v4.24.0 release notes →</a></p>
 <ul>

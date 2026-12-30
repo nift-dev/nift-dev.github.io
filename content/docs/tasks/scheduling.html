@@ -1,0 +1,27 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Parallelism and resource budgets</p>
+  <h1>Scheduling and resources.</h1>
+  <p class="docs-lead">Independent tasks run concurrently up to worker and estimated CPU/memory budgets, while dependencies always run first.</p>
+  <h2 id="workers">Workers</h2>
+  <pre><code class="language-bash">nift run --roots build test --jobs 4
+nift run --roots build test --workers 2
+nift run --roots build test --jobs 1  # serial
+</code></pre>
+  <p>Defaults: <code>task-workers</code> from config, or hardware concurrency (minimum 1). An invocation cap uses <code>--jobs</code>/<code>--workers</code>.</p>
+  <h2 id="resource-budgets">CPU and memory estimates</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "task-cpu-budget": 8,
+    "task-memory-budget-mb": 16384,
+    "tasks": {
+      "lint": {"command": "eslint .", "resources": {"cpu": 1, "memoryMb": 512}},
+      "compile": {"command": "cargo build", "resources": {"cpu": 4, "memoryMb": 4096}},
+      "integration": {"command": "pytest tests/integration", "resources": {"cpu": 2, "memoryMb": 2048}},
+      "docs": {"command": "npm run docs", "resources": {"cpu": 8, "memoryMb": 8192}}
+    }
+  }
+}</code></pre>
+  <p>Tasks become eligible when worker count and declared budgets allow. If a single task exceeds a budget, it is still allowed to run when nothing else is running, preventing a deadlock. Declarations are <strong>scheduling estimates only</strong>: Nift does not enforce OS memory limits or coordinate budgets across separate invocations. Use external cgroups/containers if hard limits are required.</p>
+  <h2 id="semantics">Semantics</h2>
+  <p>Parallel execution does not change dependency ordering or cache semantics. Each task runs once; output collection and cache publication are serialized per task key. Reports include <code>queue_ms</code>, durations and a post-hoc <code>critical_path_ms</code> estimate; the scheduler is ready-queue based, not critical-path optimised.</p>
+</article>

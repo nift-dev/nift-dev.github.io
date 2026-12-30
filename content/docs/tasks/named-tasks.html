@@ -1,0 +1,53 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Schema</p>
+  <h1>Named tasks.</h1>
+  <p class="docs-lead">Task declarations extend the existing <code>tasks</code> table in <code>.nift/config.json</code>. String shorthand remains valid; object declarations add explicit dependencies, inputs, outputs, environment, toolchain identity and caching.</p>
+  <h2 id="fields">Fields</h2>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td><code>command</code></td><td>Shell command run from the project root (or <code>cwd</code>).</td></tr>
+  <tr><td><code>script</code></td><td>Project-relative native Nift script executed with the running Nift binary.</td></tr>
+  <tr><td><code>dependsOn</code></td><td>Array of prerequisite task names.</td></tr>
+  <tr><td><code>inputs</code></td><td>Project-relative files, directories or globs (<code>*</code>, <code>?</code>, <code>**</code>).</td></tr>
+  <tr><td><code>outputs</code></td><td>Project-relative files, directories or globs owned by the task.</td></tr>
+  <tr><td><code>cwd</code></td><td>Project-relative working directory.</td></tr>
+  <tr><td><code>args</code></td><td>Declared arguments placed before CLI-forwarded arguments.</td></tr>
+  <tr><td><code>env</code></td><td>Environment variables set for the task; values are hashed, never stored in cache metadata.</td></tr>
+  <tr><td><code>envInputs</code></td><td>Environment variable names whose values participate in the cache key.</td></tr>
+  <tr><td><code>toolchain</code></td><td>Commands whose stdout/stderr/exit status are fingerprinted, e.g. <code>gcc --version</code>.</td></tr>
+  <tr><td><code>cache</code></td><td>Opt-in result caching (default <code>false</code>).</td></tr>
+  <tr><td><code>portable</code></td><td>Default <code>true</code>. Set <code>false</code> when outputs embed absolute paths so the project root joins the key.</td></tr>
+  <tr><td><code>description</code></td><td>Human-readable description for <code>nift tasks</code>.</td></tr>
+  <tr><td><code>resources</code></td><td><code>{"cpu": N, "memoryMb": N}</code> scheduling estimates.</td></tr>
+  </tbody></table></div>
+  <p>Exactly one of <code>command</code> or <code>script</code> is required. Unknown keys, absolute/escaping paths, <code>.nift</code>/<code>.git</code> outputs and invalid environment names are rejected during configuration loading with a clear error.</p>
+  <h2 id="commands-and-scripts">Commands and scripts</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "fmt": {
+        "description": "Format sources",
+        "command": "cargo fmt --all",
+        "inputs": ["src/**", "Cargo.toml"]
+      },
+      "release": {
+        "script": "scripts/release.f",
+        "args": ["--verify"],
+        "dependsOn": ["test"]
+      }
+    }
+  }
+}</code></pre>
+  <p>Shell commands are passed to the platform shell. Native scripts are ordinary Nift programs and can inspect arguments, environment and filesystem state, call <code>nift build</code> or invoke external tools.</p>
+  <h2 id="environment-and-toolchain">Environment and toolchain identity</h2>
+  <pre><code class="language-json">{
+  "target": {
+    "command": "cargo build --release",
+    "inputs": ["src/**", "Cargo.lock"],
+    "outputs": ["target/release/**"],
+    "envInputs": ["RUSTFLAGS"],
+    "toolchain": ["rustc --version", "cargo --version"],
+    "cache": true
+  }
+}</code></pre>
+  <p>Declared <code>env</code> values affect the key and the child environment. <code>envInputs</code> values affect the key; the child inherits the current process environment. Environment values are not included in JSON reports or cache manifests.</p>
+</article>

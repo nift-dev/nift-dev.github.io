@@ -165,7 +165,7 @@
     <lastmod>2026-08-16</lastmod>
   </url>
   <url>
-    <loc>https://nift.dev/docs/installing.html</loc><lastmod>2026-12-25</lastmod>
+    <loc>https://nift.dev/docs/installing.html</loc><lastmod>2026-12-30</lastmod>
     <lastmod>2026-08-19</lastmod>
   </url>
   <url>
@@ -350,5 +350,69 @@
   <url><loc>https://nift.dev/docs/build-scripts.html</loc><lastmod>2026-10-10</lastmod></url>
   <url><loc>https://nift.dev/docs/build-systems.html</loc><lastmod>2026-10-10</lastmod></url>
   <url><loc>https://nift.dev/docs/asset-pipelines.html</loc><lastmod>2026-10-10</lastmod></url>
-  <url><loc>https://nift.dev/docs/changelog.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://nift.dev/docs/changelog.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/overview.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/getting-started.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/named-tasks.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/dependencies.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/inputs-outputs.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/caching.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/artifacts.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/shared-caches.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/parameters.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/scheduling.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/diagnostics.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/cache-management.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/ci.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/security.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/reference.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://nift.dev/docs/tasks/examples.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
 </urlset>

@@ -1,0 +1,155 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Examples</p>
+  <h1>Task runner examples.</h1>
+  <p class="docs-lead">Practical configurations for common projects, agentic worktrees, CI and Nift websites. Every field and command here uses the v4.25 task runner schema and CLI.</p>
+
+  <h2 id="python">Python project</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "check": {
+        "command": "python3 -c \"import pathlib; compile(pathlib.Path('src/app.py').read_text(), 'src/app.py', 'exec')\"",
+        "inputs": ["src/app.py", "pyproject.toml"],
+        "cache": true
+      },
+      "test": {
+        "command": "python3 -m unittest discover -s tests -v",
+        "dependsOn": ["check"],
+        "inputs": ["src/**", "tests/**", "pyproject.toml"],
+        "env": {"PYTHONDONTWRITEBYTECODE": "1"},
+        "cache": true
+      }
+    }
+  }
+}</code></pre>
+  <pre><code class="language-bash">nift run check
+nift run test --json
+nift run --roots check test --jobs 2</code></pre>
+  <p>Keep network or database tests uncached unless their external state is fully deterministic and declared.</p>
+
+  <h2 id="cpp">C++ build and test</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "build": {
+        "command": "mkdir -p build &amp;&amp; g++ -std=c++17 -O2 -Isrc src/main.cpp -o build/app",
+        "inputs": ["src/**", "include/**"],
+        "outputs": ["build/app"],
+        "toolchain": ["g++ --version"],
+        "cache": true
+      },
+      "test": {
+        "command": "./build/app",
+        "dependsOn": ["build"],
+        "inputs": ["tests/**", "build/app"],
+        "cache": true
+      }
+    }
+  }
+}</code></pre>
+  <pre><code class="language-bash">nift run test
+rm -rf build
+nift run test          # cache-hit/restore from the content-addressed store
+nift run build --dry-run --json</code></pre>
+
+  <h2 id="typescript">TypeScript application</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "lint": {"command": "npm run lint", "inputs": ["src/**", "package.json", "tsconfig.json"], "cache": true},
+      "typecheck": {"command": "npm run typecheck", "inputs": ["src/**", "package.json", "tsconfig.json"], "cache": true},
+      "build": {
+        "command": "npm run build",
+        "dependsOn": ["lint", "typecheck"],
+        "inputs": ["src/**", "package.json", "tsconfig.json"],
+        "outputs": ["dist/**"],
+        "cache": true
+      },
+      "test": {
+        "command": "npm test",
+        "dependsOn": ["build"],
+        "inputs": ["src/**", "tests/**", "dist/**", "package.json"],
+        "cache": true
+      }
+    }
+  }
+}</code></pre>
+  <pre><code class="language-bash">nift tasks --graph
+nift run test --json
+nift run test --no-cache</code></pre>
+
+  <h2 id="worktrees">Agentic Git worktrees</h2>
+  <pre><code class="language-bash">git init my-project &amp;&amp; cd my-project
+nift init --tasks
+# add tasks, then commit the project
+git add . &amp;&amp; git commit -m "initial"
+export NIFT_TASK_CACHE_DIR="$HOME/.cache/nift-shared"
+nift run test
+git worktree add ../my-project-agent -b agent/experiment
+(cd ../my-project-agent &amp;&amp; nift run test --json)
+rm -rf ../my-project-agent</code></pre>
+  <p>Point every worktree at the same shared cache directory; worktrees of one repository then share the default namespace derived from the Git common directory. For separate clones or CI hosts, set the same explicit shared cache and namespace on trusted projects:</p>
+  <pre><code class="language-bash">export NIFT_TASK_CACHE_DIR="$HOME/.cache/nift-shared"
+export NIFT_TASK_CACHE_NAMESPACE="my-project"
+nift run --roots lint test --json</code></pre>
+  <div class="docs-callout"><strong>Trust boundary:</strong><p>Every writer to a shared cache namespace is trusted. Give untrusted pull requests a separate namespace or a read-only/isolated cache. Concurrent identical requests deduplicate to one producer; waiters restore independently into their own worktrees.</p></div>
+
+  <h2 id="ci">CI without repeated unchanged work</h2>
+  <pre><code class="language-yaml">name: checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NIFT_TASK_CACHE_DIR: ${{ github.workspace }}/.cache/nift
+      NIFT_TASK_CACHE_MAX_BYTES: "5000000000"
+      NIFT_TASK_CACHE_NAMESPACE: my-project
+    steps:
+      - uses: actions/checkout@v5
+      - name: Restore Nift task cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/nift
+          key: nift-${{ runner.os }}-${{ hashFiles('package.json') }}
+      - name: Run checks
+        run: nift run --roots lint test --json
+      - name: Prune cache
+        if: always()
+        run: nift cache prune --json</code></pre>
+  <p>Cache hits are safe only when inputs and environment are completely declared. A cache hit skips work whose result is already known; it does not make changed work faster.</p>
+
+  <h2 id="website">Website generation plus tasks</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "site": {
+        "command": "nift build",
+        "inputs": ["content/**", "templates/**", ".nift/tracked.json", ".nift/config.json"],
+        "cache": false
+      },
+      "check-links": {
+        "command": "python3 scripts/check_links.py public",
+        "dependsOn": ["site"],
+        "inputs": ["scripts/check_links.py", "public/**"],
+        "cache": true
+      },
+      "publish": {
+        "command": "nift build &amp;&amp; ./scripts/deploy.sh",
+        "dependsOn": ["check-links"],
+        "cache": false
+      }
+    }
+  }
+}</code></pre>
+  <p>Website builds keep their own incremental metadata and never use the task cache. Tasks compose around the website generator; deployment and other side effects stay uncached.</p>
+
+  <h2 id="migration">Migrating existing task configurations</h2>
+  <ul>
+    <li>Start with string shorthands for Make, Just, Taskfile or npm scripts, then replace shell chains with <code>dependsOn</code> tasks and declared inputs/outputs.</li>
+    <li>Use <code>--roots</code> for multiple tasks and <code>--</code> for literal arguments; legacy single-task forwarding remains unchanged.</li>
+    <li>Keep publishing, deployment, installs and network-dependent steps <code>"cache": false</code>.</li>
+    <li>Do not copy generated/cache directories into task inputs or outputs. Point shared caches at a dedicated directory and use explicit namespaces.</li>
+    <li>Use declared <code>args</code>, <code>envInputs</code> and <code>toolchain</code> instead of embedding machine-specific paths; set <code>portable: false</code> when artifacts embed absolute paths.</li>
+  </ul>
+  <p>See the <a href="@path('docs/tasks/reference')">reference</a> for all fields, CLI flags and explicit limitations.</p>
+</article>

@@ -1,0 +1,33 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Graphs</p>
+  <h1>Dependencies and execution order.</h1>
+  <p class="docs-lead">Tasks form directed acyclic graphs. Nift validates the graph before running anything, executes each prerequisite once per invocation, and runs independent work in parallel.</p>
+  <h2 id="graph-example">Graph example</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "configure": {"command": "cmake -S . -B build"},
+      "build": {"command": "cmake --build build", "dependsOn": ["configure"]},
+      "lint": {"command": "cmake --build build --target lint", "dependsOn": ["build"]},
+      "test": {"command": "ctest --test-dir build", "dependsOn": ["build"]},
+      "docs": {"command": "cmake --build build --target docs", "dependsOn": ["build"]},
+      "package": {"command": "cmake --build build --target package", "dependsOn": ["lint", "test", "docs"]},
+      "deploy": {"script": "scripts/deploy.f", "dependsOn": ["package"], "cache": false}
+    }
+  }
+}</code></pre>
+  <pre><code class="language-bash">nift tasks --graph
+nift run package          # runs configure, build, lint/test/docs in parallel, then package
+nift run --roots build test  # multiple root tasks
+nift run deploy --keep-going</code></pre>
+  <h2 id="validation">Validation</h2>
+  <ul>
+    <li>Unknown task references produce an error before execution.</li>
+    <li>Dependency cycles are reported with the chain, e.g. <code>a -&gt; b -&gt; c -&gt; a</code>.</li>
+    <li>Shared prerequisites execute once per invocation.</li>
+    <li>Duplicate dependency entries are deduplicated.</li>
+  </ul>
+  <h2 id="failures-and-cancellation">Failures and cancellation</h2>
+  <p>By default, a task failure stops scheduling new work (fail-fast). Use <code>--keep-going</code> to let independent tasks finish. Dependants of a failed task are never executed and report <code>blocked</code> or <code>skipped</code> with a reason. Exit status propagates from the failure.</p>
+  <p>Ctrl-C/SIGINT and SIGTERM request cooperative cancellation, terminate child process groups and exit 130/143. A second signal terminates immediately. Cancelled and failed tasks are never published as successful cache results.</p>
+</article>

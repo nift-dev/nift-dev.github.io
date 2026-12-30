@@ -1,0 +1,46 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Reports and explainability</p>
+  <h1>Diagnostics and dry runs.</h1>
+  <p class="docs-lead">Use JSON reports for agents and CI, dry runs to preview work without mutation, and explanations to understand cache misses and execution decisions.</p>
+  <h2 id="json">JSON reports</h2>
+  <pre><code class="language-bash">nift run test --json
+nift run --roots build test --json
+nift tasks --json
+nift cache status --json
+nift cache verify --json</code></pre>
+  <p>A single root task emits one task object. Multi-task graphs emit <code>{ "status", "exit_code", "duration_ms", "critical_path_ms", "tasks": [...], "diagnostics": [...] }</code>. Task fields include:</p>
+  <pre><code class="language-json">{
+  "task": "unit-tests",
+  "status": "cache-hit",
+  "cacheable": true,
+  "source": "shared-local",
+  "action": "restore",
+  "exit_code": 0,
+  "duration_ms": 12,
+  "original_duration_ms": 18420,
+  "estimated_saved_ms": 18420,
+  "artifacts_restored": 3,
+  "bytes_read": 102400,
+  "bytes_written": 102400,
+  "queue_ms": 0,
+  "hashing_ms": 1,
+  "cache_lookup_ms": 2,
+  "restore_ms": 8,
+  "publish_ms": 0,
+  "dependencies": ["build"],
+  "reasons": []
+}</code></pre>
+  <p>Statuses: <code>executed</code>, <code>up-to-date</code>, <code>cache-hit</code>, <code>cache-miss</code> (dry-run), <code>would-restore</code> (dry-run), <code>failed</code>, <code>blocked</code>, <code>skipped</code>, <code>cancelled</code>. Reason types are stable: <code>first-run</code>, <code>input-added</code>, <code>input-changed</code>, <code>input-removed</code>, <code>output-missing</code>, <code>output-modified</code>, <code>arguments-changed</code>, <code>environment-changed</code>, <code>toolchain-changed</code>, <code>dependency-changed</code>, <code>task-config-changed</code>, <code>platform-changed</code>, <code>cache-corrupt</code>, <code>dependency-failed</code>, <code>in-flight-failed</code>, <code>fail-fast</code>, <code>cancelled</code>, <code>unresolved-dependencies</code>, <code>recursive</code>.</p>
+  <div class="docs-callout"><strong>Estimated savings are honest estimates.</strong><p><code>estimated_saved_ms</code> is the historical duration of reused work. It is not a measurement of wall-clock speedup in a parallel workflow, and cache hits are avoiding work — not executing compilation or tests faster.</p></div>
+  <h2 id="dry-run">Dry run</h2>
+  <pre><code class="language-bash">nift run test --dry-run
+nift run test --dry-run --json
+nift run test --dry-run --explain</code></pre>
+  <p>Dry-run validates graphs, computes fingerprints, reports predicted execution/restoration and explains reasons without running commands, creating outputs, writing task state or publishing cache entries. Toolchain probe commands are not executed during dry-run and are treated as unprobed placeholders, so tasks with declared <code>toolchain</code> probes report a cache miss with <code>toolchain-changed</code> in dry-run even when a real invocation would be a cache hit.</p>
+  <h2 id="explain">Explain</h2>
+  <p><code>--explain</code> prints human-readable per-task decisions and reasons to stderr. A miss example:</p>
+  <pre><code class="language-json">{ "task": "build", "status": "cache-miss",
+  "reasons": [ { "type": "input-changed", "path": "src/runtime.cpp" } ] }</code></pre>
+  <h2 id="excluded-data">Secrets and diagnostics</h2>
+  <p>Declared environment values are hashed for keys and omitted from reports and manifests. Task output captured from execution is included in the current invocation's report and terminal output — do not pass secrets to a task whose logs are published. Cache manifests retain logs only when <code>task-cache-retain-logs</code> is enabled.</p>
+</article>

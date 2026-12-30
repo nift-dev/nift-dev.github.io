@@ -1,0 +1,32 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Worktrees and multi-agent caches</p>
+  <h1>Shared caches and concurrent processes.</h1>
+  <p class="docs-lead">Multiple worktrees, agents or CI processes can share a local cache. Namespace isolation keeps unrelated projects separate, while in-flight locking deduplicates simultaneous identical work.</p>
+  <h2 id="configure">Configure a shared cache</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "task-cache-dir": "/var/cache/nift/my-project",
+    "task-cache-namespace": "my-project",
+    "task-cache-max-bytes": 10000000000
+  }
+}</code></pre>
+  <p>Equivalent alternatives: <code>NIFT_TASK_CACHE_DIR</code>, <code>NIFT_TASK_CACHE_MAX_BYTES</code>, <code>nift run --cache-dir PATH</code> and <code>nift cache --cache-dir PATH</code>.</p>
+  <h2 id="namespaces">Namespaces and trust</h2>
+  <ul>
+    <li>Without <code>task-cache-namespace</code>, the default namespace is derived from the Git common directory (shared by linked worktrees of one repository, distinct between repositories) or from the canonical project root outside Git.</li>
+    <li>Two unrelated projects using the same cache directory are isolated unless they explicitly configure the same <code>task-cache-namespace</code>. That shared namespace is the explicit trust decision.</li>
+    <li>Share only between trusted projects. A writable shared cache can contain artifacts from any writer; content hashes prove integrity relative to the manifest, not trusted provenance.</li>
+    <li>Do not expose a writable cache namespace to untrusted pull requests. Use separate namespaces or isolated caches for untrusted CI jobs.</li>
+  </ul>
+  <h2 id="worktrees">Git worktrees</h2>
+  <pre><code class="language-bash">git worktree add ../proj-agent2 feature-branch
+export NIFT_TASK_CACHE_DIR=/var/cache/nift/my-project
+nift run test --json       # in either worktree
+</code></pre>
+  <p>An entry executed in one worktree is restored into another worktree after verification (subject to <code>portable</code> and platform key rules). Restored files are independent copies; editing them cannot corrupt cached objects.</p>
+  <h2 id="dedup">In-flight deduplication</h2>
+  <p>When several processes request the same cacheable task at the same time, one process holds the per-key execution lock while the others wait. When the producer succeeds, waiters load the verified manifest and restore artifacts into their own worktrees. If the producer fails, waiters receive a failure with an <code>in-flight-failed</code> reason rather than repeating the command.</p>
+  <p>File locks are kernel-managed, so SIGKILL releases them immediately; no manual stale-lock cleanup is required. Cancellation while waiting for a lock exits cleanly without running the task. Cache maintenance uses shared/exclusive locks so pruning and cleaning cannot remove objects being published or restored.</p>
+  <h2 id="maintenance">Maintenance during execution</h2>
+  <p><code>nift cache prune</code> and <code>clean</code> take an exclusive maintenance lock; publication and restoration hold a shared lock. Prune skips entries with active key locks and removes unreachable temporary files left by interrupted operations. Run maintenance from any worktree pointing at the shared cache.</p>
+</article>

@@ -1,0 +1,27 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Storage lifecycle</p>
+  <h1>Cache management.</h1>
+  <p class="docs-lead">Nift provides explicit inspection, integrity verification, bounded pruning and cleanup for local task caches.</p>
+  <h2 id="commands">Commands</h2>
+  <pre><code class="language-bash">nift cache status [--json]
+nift cache verify [--json] [--all-namespaces]
+nift cache prune [--max-bytes N] [--json] [--all-namespaces]
+nift cache clean [--json] [--all-namespaces]</code></pre>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Command</th><th>Behaviour</th></tr></thead><tbody>
+  <tr><td><code>status</code></td><td>Reports cache directory, namespace, local/shared mode, current-namespace entries/objects/bytes and configured limit.</td></tr>
+  <tr><td><code>verify</code></td><td>Validates manifests and object SHA-256/size. Exits non-zero and lists problems on corruption. Checks the current namespace by default; <code>--all-namespaces</code> checks the whole store.</td></tr>
+  <tr><td><code>prune</code></td><td>Removes unreferenced objects and least-recently-used entries until the byte limit is met. Skips in-flight keyed entries and cleans unreachable temporary files.</td></tr>
+  <tr><td><code>clean</code></td><td>Removes entries and failure records for the current namespace (or all namespaces) and garbage-collects unreferenced objects.</td></tr>
+  </tbody></table></div>
+  <h2 id="limits">Storage limits</h2>
+  <pre><code class="language-json">{"config": {"task-cache-max-bytes": 5000000000}}</code></pre>
+  <p>Set the default limit with <code>task-cache-max-bytes</code>, <code>NIFT_TASK_CACHE_MAX_BYTES</code> or override per invocation with <code>--max-bytes</code>. <code>0</code> means unlimited (including an explicit <code>--max-bytes 0</code> override). When a positive default limit is configured, a successful task invocation runs an automatic namespace-local prune pass after all tasks finish; failed, cancelled and dry-run invocations do not auto-prune, and automatic pruning honours cancellation while waiting on locks. By default a limit is best-effort for the current namespace: other namespaces and shared objects referenced elsewhere are not evicted, so total store bytes may remain above a small namespace limit; use <code>--all-namespaces</code> to prune across the store. <code>nift cache status</code> reports entries/objects for the current namespace. Prune uses access times updated on cache lookup/restore/publication to approximate least-recently-used eviction.</p>
+  <h2 id="concurrency">Concurrent maintenance</h2>
+  <p>Maintenance takes an exclusive lock shared with publication and restoration. A prune running alongside task execution waits for in-flight publication/restoration phases and skips entries with active key locks. After maintenance, <code>nift cache verify --all-namespaces</code> should remain green.</p>
+  <h2 id="safety">Safety boundaries</h2>
+  <ul>
+    <li><code>prune</code> and <code>clean</code> only remove files inside the configured cache store they understand; unrelated files are left untouched.</li>
+    <li>Corrupt manifests are reported by <code>verify</code> and removed/invalidated when accessed; <code>clean</code> removes them.</li>
+    <li>Lock files are kernel-managed and may remain as empty files; removing them is not required and is not performed during normal maintenance.</li>
+  </ul>
+</article>

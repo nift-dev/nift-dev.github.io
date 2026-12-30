@@ -24,6 +24,16 @@ The three primitives to learn first are `\@content`, `\@input(...)` and `\@path(
 - **Tracking:** prefer `nift track --batch <manifest|->` for many validated add/ensure/remove/untrack operations. `untrack`/batch `remove` leave content and existing generated output in place; use `nift rm` to remove content and generated output. Large batch additions can still scale with registry size; validate on large projects.
 - **Large-project metadata and recovery:** `.nift/public/` caches and tracking metadata are reconstructable derived state. Do not hand-edit cache files; an interrupted build or tracking transaction recovers on the next normal command, and `nift build --all` or `--repair` reconstructs metadata. `NIFT_TRACKED_FULL_VALIDATE=1` forces full source-digest validation. Preserve `.nift` state when transferring caches across machines.
 
+## Tasks, caching and agentic workflows (v4.25)
+
+For build/test orchestration, use Nift's task runner: declare tasks in `.nift/config.json` (or create a task-only project with `nift init --tasks`). `nift run <task>` keeps legacy argument forwarding; use `nift run --roots task1 task2` for multiple roots. Structured tasks support dependencies, inputs/outputs, deterministic content-addressed caching, verified restoration, shared caches across Git worktrees and concurrent in-process deduplication. Cache only deterministic tasks with complete declarations; inspect with `--dry-run`, `--explain`, `--json`, and `nift cache status|verify|prune|clean`. Remote caching is not implemented in v4.25.
+
+- [Tasks overview](https://nift.dev/docs/tasks/overview.html)
+- [Named tasks](https://nift.dev/docs/tasks/named-tasks.html)
+- [Artifacts and restoration](https://nift.dev/docs/tasks/artifacts.html)
+- [Shared caches](https://nift.dev/docs/tasks/shared-caches.html)
+- [Security and portability](https://nift.dev/docs/tasks/security.html)
+
 ## Native scripting and embedding
 
 For automation or reusable native tooling, Nift can run `.f` files directly (`nift tool.f`), read a program from stdin (`nift -`), or start its persistent shell with plain `nift`. Script land includes native threads, mutexes, async/await, structured process execution, local packages and an explicitly typed C-ABI FFI. Native applications can embed the same parser/runtime through `nift::Engine` or C ABI 1.3; maintained Go/Python/Node/C# bindings remain adapters over that canonical runtime. Keep host `os()` separate from selected `platform()`.
@@ -50,3 +60,5 @@ For a concrete Nift project, read its local `HANDOVER.md`, `.nift/config.json` a
 - [Redesigns: explicit requirements/content, new design and implementation](https://nift.dev/docs/redesigns.html) — experimental `nift init --redesign`, v4.8.
 
 Canonical workbooks: [MIGRATION.md](https://nift.dev/MIGRATION.md), [REWRITE.md](https://nift.dev/REWRITE.md), [REDESIGN.md](https://nift.dev/REDESIGN.md). Source models and interactive islands are independent choices.
+
+- [Task runner examples](https://nift.dev/docs/tasks/examples.html)

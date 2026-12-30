@@ -1,0 +1,40 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Artifact storage and restoration</p>
+  <h1>Artifact storage and restoration.</h1>
+  <p class="docs-lead">Declared task outputs are stored as verified content-addressed objects and restored atomically into the worktree. The cache never uses hard links, so editing restored files cannot corrupt stored cache objects.</p>
+
+  <h2 id="snapshot">What is stored</h2>
+  <p>After a successful execution, Nift snapshots the declared outputs: regular files (with executable mode bits), directories including empty directories, and symlinks. Each file is written to the object store under its SHA-256 digest, and a manifest records the task identity, platform, original duration, exit status and output entries.</p>
+  <pre><code class="language-json">{
+  "tasks": {
+    "build": {
+      "command": "mkdir -p dist && cp src/app.js dist/app.js && chmod 755 dist/app.js",
+      "inputs": ["src/**"],
+      "outputs": ["dist/**"],
+      "cache": true
+    }
+  }
+}</code></pre>
+
+  <h2 id="restore">Restoration</h2>
+  <p>Before installing anything, Nift validates the manifest schema, task/platform/config/command identity and declared output containment. Regular files are copied into unique temporary siblings while their size and SHA-256 are verified, then renamed into place atomically. Symlink outputs are staged and renamed atomically; concurrent restorers use unique per-process staging names so simultaneous cache hits do not collide.</p>
+  <ul>
+    <li>Executable file mode bits are preserved on POSIX; directories, empty directories and symlinks are restored as declared.</li>
+    <li>Stale task-owned outputs recorded in previous local task state are removed when they are absent from the restored result; unrelated files are never deleted.</li>
+    <li>Restoration refuses paths escaping the project, paths in <code>.nift</code>/<code>.git</code>, paths inside the task cache directory, symlinked ancestors, wildcard paths and overlapping non-directory entries.</li>
+    <li>Corrupt or missing objects/manifests are detected, the affected entry is invalidated, and the task falls back to execution with a <code>cache-corrupt</code> reason.</li>
+    <li>Interrupted restoration temporary files are ignored and cleaned rather than cached or propagated.</li>
+  </ul>
+
+  <h2 id="deleted-outputs">Restoring deleted build output</h2>
+  <pre><code class="language-bash">nift run build --json
+rm -rf dist
+nift run build --json   # cache-hit: restores dist/ without recompiling</code></pre>
+  <p>If local task state was deleted as well as the output directory, Nift conservatively will not guess which unknown files under an output directory belong to the task; remove the stale files or declare narrower outputs when that matters.</p>
+
+  <h2 id="corruption">Integrity and corruption</h2>
+  <pre><code class="language-bash">nift cache verify --json
+nift cache verify --all-namespaces --json</code></pre>
+  <p>Verification validates manifests and every referenced object's size and SHA-256 under the cache maintenance lock, so concurrent pruning does not produce spurious corruption reports. A failed verification exits non-zero and lists the problems. See <a href="@path('docs/tasks/cache-management')">Cache management</a> for repair/cleanup.</p>
+  <p class="docs-meta">Next: <a href="@path('docs/tasks/security')">Security, portability and limitations</a>.</p>
+</article>

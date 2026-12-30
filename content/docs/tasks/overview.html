@@ -1,0 +1,48 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Dependency-aware work graph</p>
+  <h1>Tasks overview.</h1>
+  <p class="docs-lead">Nift's task runner coordinates existing tools and scripts with dependency ordering, incremental skipping and content-addressed result reuse. It stays lightweight and language-agnostic: simple command strings still work, while structured tasks add graphs, caching and diagnostics.</p>
+  <div class="docs-callout"><strong>Simple workflows stay simple; complex workflows stay programmable.</strong><p>Use a command string for a quick alias, a structured task for dependencies/inputs/outputs/caching, and native Nift scripts when the workflow needs real programming logic.</p></div>
+  <h2 id="what-it-provides">What it provides</h2>
+  <ul>
+    <li>Backward-compatible named tasks in <code>.nift/config.json</code>.</li>
+    <li>Validated task dependency graphs with parallel scheduling and worker/resource budgets.</li>
+    <li>Declared inputs and outputs with fast incremental skipping.</li>
+    <li>Opt-in local content-addressed result caching, verified artifact restoration and outputless task caching.</li>
+    <li>Shared caches across Git worktrees and in-flight deduplication across concurrent processes.</li>
+    <li>Parameterised tasks, structured JSON reports, dry-run/explain modes and cache maintenance.</li>
+    <li>Task-only projects with <code>nift init --tasks</code>.</li>
+  </ul>
+  <h2 id="quick-example">Quick example</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "build": {
+        "command": "npm run build",
+        "inputs": ["src/**", "package.json"],
+        "outputs": ["dist/**"],
+        "cache": true
+      },
+      "test": {
+        "command": "npm test",
+        "dependsOn": ["build"],
+        "inputs": ["src/**", "tests/**"],
+        "cache": true
+      },
+      "deploy": {
+        "script": "scripts/deploy.f",
+        "dependsOn": ["test"],
+        "cache": false
+      }
+    }
+  }
+}</code></pre>
+  <pre><code class="language-bash">nift init --tasks
+nift tasks
+nift run test
+nift run test --json
+nift cache status</code></pre>
+  <h2 id="isolation">Website builds are unaffected</h2>
+  <p>Ordinary website <code>nift build</code> invocations do not initialise task scheduling or cache infrastructure, inspect task caches or perform task-related filesystem work. Existing named command-string tasks keep their lightweight forwarding semantics.</p>
+  <p class="docs-meta">Next: <a href="@path('docs/tasks/getting-started')">Getting started</a>. See <a href="@path('docs/commands')">CLI commands</a> and <a href="@path('docs/configuration')">config.json</a> for integration with the rest of Nift.</p>
+</article>

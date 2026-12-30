@@ -1,0 +1,37 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Parameters</p>
+  <h1>Parameterised tasks.</h1>
+  <p class="docs-lead">Reusable task definitions accept both declared arguments and CLI-forwarded arguments. Arguments participate in task identity and cache keys, so different parameters get different cached results.</p>
+  <h2 id="usage">Using arguments</h2>
+  <pre><code class="language-bash">nift run test -- unit
+nift run test -- integration
+nift run build -- release</code></pre>
+  <p>For a simple shell command, forwarded arguments are appended as safely quoted words:</p>
+  <pre><code class="language-json">{
+  "tasks": {
+    "echo-args": "printf '[%s]\n'"
+  }
+}</code></pre>
+  <p>For a command containing shell operators, conditionals, comments or newlines, arguments are passed as positional parameters (<code>$1</code>, <code>$2</code>, <code>"$@"</code>):</p>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "test": {
+        "command": "if [ -n \"$1\" ]; then exec ./run-tests --filter \"$1\"; else exec ./run-tests; fi",
+        "inputs": ["src/**", "tests/**"],
+        "cache": true
+      }
+    }
+  }
+}</code></pre>
+  <h2 id="declared-args">Declared arguments</h2>
+  <pre><code class="language-json">{
+  "format": {
+    "command": "clang-format --style=${1:-file} -i src/*.c",
+    "args": ["file"],
+    "inputs": ["src/**"]
+  }
+}</code></pre>
+  <p>Declared <code>args</code> are passed first, followed by forwarded CLI arguments. Both participate in the cache key. For native Nift scripts they arrive as script arguments. For dynamic workflows, use a native Nift script instead of growing JSON conditions.</p>
+  <div class="docs-callout"><strong>Separator and multi-root conventions</strong><p><code>nift run &lt;task&gt; [args...]</code> always runs one task and forwards remaining words, preserving historical behaviour even when an argument matches another task name. Use <code>--roots</code> for multiple root tasks (<code>nift run --roots build test</code>). Use <code>--</code> before forwarded arguments that could be mistaken for Nift options: <code>nift run test -- --json</code> forwards <code>--json</code> to the task instead of enabling Nift's JSON report.</p></div>
+</article>

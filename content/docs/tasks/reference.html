@@ -1,0 +1,49 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Reference</p>
+  <h1>Reference.</h1>
+  <p class="docs-lead">Complete reference for task configuration, CLI options, cache policy, environment variables and diagnostics.</p>
+  <h2 id="cli">CLI</h2>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Command / option</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td><code>nift init --tasks</code></td><td>Create task-only project config and cache/state ignore entries.</td></tr>
+  <tr><td><code>nift tasks [--json] [--graph]</code></td><td>List tasks or their dependency graph.</td></tr>
+  <tr><td><code>nift run [--list] [--graph]</code></td><td>List tasks or display graph.</td></tr>
+  <tr><td><code>nift run task [opts] [args...] [-- args...]</code></td><td>Run one task, forwarding remaining words/after <code>--</code>.</td></tr>
+  <tr><td><code>nift run --roots task...</code></td><td>Run multiple root tasks in one invocation.</td></tr>
+  <tr><td><code>--force</code></td><td>Ignore incremental state and cache lookup; execute and republish.</td></tr>
+  <tr><td><code>--dry-run</code></td><td>Preview without executing or mutating outputs/state/cache.</td></tr>
+  <tr><td><code>--explain</code></td><td>Print human-readable decision reasons.</td></tr>
+  <tr><td><code>--json</code></td><td>Emit a structured execution report.</td></tr>
+  <tr><td><code>--no-cache</code></td><td>Disable cache lookup/publication for this invocation.</td></tr>
+  <tr><td><code>--keep-going</code> / <code>--fail-fast</code></td><td>Run independent tasks after failure, or stop scheduling (default).</td></tr>
+  <tr><td><code>--jobs N</code> / <code>--workers N</code></td><td>Worker limit for this invocation.</td></tr>
+  <tr><td><code>--cache-dir PATH</code></td><td>Override cache root (explicit shared-local mode).</td></tr>
+  <tr><td><code>nift cache [status\|verify\|prune\|clean]</code></td><td>Cache maintenance (default subcommand <code>status</code>); supports <code>--json</code>, <code>--all-namespaces</code>, <code>--cache-dir</code>, <code>--max-bytes</code> (<code>0</code> = unlimited).</td></tr>
+  </tbody></table></div>
+  <h2 id="config-keys">Task-cache configuration keys</h2>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td><code>task-cache-dir</code></td><td><code>.nift/task-cache</code></td><td>Project-relative or absolute cache directory; setting it selects <code>shared-local</code> source mode.</td></tr>
+  <tr><td><code>task-cache-max-bytes</code></td><td><code>0</code></td><td>Best-effort per-namespace automatic/explicit prune limit; 0 = unlimited.</td></tr>
+  <tr><td><code>task-cache-retain-logs</code></td><td><code>false</code></td><td>Persist truncated stdout/stderr in cache manifests.</td></tr>
+  <tr><td><code>task-cache-namespace</code></td><td>derived</td><td>Explicit namespace for shared cache isolation/sharing.</td></tr>
+  <tr><td><code>task-workers</code></td><td>derived</td><td>Default worker limit (0..4096).</td></tr>
+  <tr><td><code>task-cpu-budget</code></td><td>workers</td><td>Scheduling estimate budget (0..4096).</td></tr>
+  <tr><td><code>task-memory-budget-mb</code></td><td><code>0</code></td><td>Scheduling memory estimate budget in MiB.</td></tr>
+  </tbody></table></div>
+  <h2 id="environment">Environment variables</h2>
+  <ul>
+    <li><code>NIFT_TASK_CACHE_DIR</code> — override cache root (explicit shared-local mode).</li>
+    <li><code>NIFT_TASK_CACHE_MAX_BYTES</code> — override prune byte limit.</li>
+    <li><code>NIFT_TASK_STACK</code> — internal recursion guard propagated to child tasks.</li>
+  </ul>
+  <h2 id="status-reasons">Statuses and reason codes</h2>
+  <p>Statuses: <code>executed</code>, <code>up-to-date</code>, <code>cache-hit</code>, <code>cache-miss</code>, <code>would-restore</code>, <code>failed</code>, <code>blocked</code>, <code>skipped</code>, <code>cancelled</code>.</p>
+  <p>Reasons: <code>first-run</code>, <code>input-added</code>, <code>input-changed</code>, <code>input-removed</code>, <code>output-missing</code>, <code>output-modified</code>, <code>arguments-changed</code>, <code>environment-changed</code>, <code>toolchain-changed</code>, <code>dependency-changed</code>, <code>task-config-changed</code>, <code>platform-changed</code>, <code>cache-corrupt</code>, <code>dependency-failed</code>, <code>in-flight-failed</code>, <code>fail-fast</code>, <code>cancelled</code>, <code>unresolved-dependencies</code>, <code>recursive</code>.</p>
+  <h2 id="limits">Limitations</h2>
+  <ul>
+    <li>Remote/distributed caching and distributed execution are deferred; local cache layout is versioned for a future backend.</li>
+    <li>Resource declarations are scheduling estimates, not enforced limits or cross-process coordination.</li>
+    <li>Artifacts preserve regular-file mode bits, directories and symlinks; directory modes/timestamps, ACLs and extended attributes are not preserved.</li>
+    <li>The 95-check portable task suite runs on Linux, macOS, Windows and FreeBSD in CI; the formal binary/benchmark certification in this release covers Linux x86_64 and Linux i386. Platform-specific locking and permission semantics still depend on the host filesystem and that platform's CI matrix.</li>
+    <li>Task watch mode, dynamic JSON-generated graphs and critical-path scheduling are not implemented; use native scripts and <code>nift build --auto</code> for website watches.</li>
+  </ul>
+</article>

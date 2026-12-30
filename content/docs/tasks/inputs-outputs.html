@@ -1,0 +1,28 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Declarations</p>
+  <h1>Inputs and outputs.</h1>
+  <p class="docs-lead">Declared inputs and outputs make incremental execution deterministic and let Nift store and restore artifacts safely. Wildcards are discovery-order independent; paths are normalized and contained inside the project.</p>
+  <h2 id="inputs">Inputs</h2>
+  <pre><code class="language-json">{
+  "build": {
+    "command": "make -j8",
+    "inputs": ["src/**", "include/**", "Makefile"],
+    "outputs": ["build/bin/**", "build/report.txt"],
+    "cache": true
+  }
+}</code></pre>
+  <p>Inputs may be literal files, literal directories (recursive), or patterns using <code>*</code>, <code>?</code> and <code>**</code>. Every input path, type, size, content SHA-256 and relevant permission mode participates in the fingerprint (symlink targets for symlinks; directory entries record existence including empty directories). Recursive scans skip <code>.nift</code>, <code>.git</code> and the configured task-cache directory so task state and cache writes cannot self-invalidate <code>**</code> inputs; declaring an input inside the cache directory is rejected.</p>
+  <p>Timestamp-only input changes do not invalidate a cache key because identity is content-based. File rename changes identity. Explicit paths outside the project, absolute paths and parent segments are rejected at configuration load.</p>
+  <h2 id="outputs">Outputs</h2>
+  <p>Outputs declare what the task owns. Nift snapshots declared outputs after successful execution, preserving regular file executable mode bits, directories (including empty directories) and symlinks. On cache restore it removes stale task-owned outputs recorded in the previous local task state that are no longer present in the restored result. Unrelated files are never deleted; if local task state was deleted, Nift conservatively leaves unknown files in output directories rather than guessing, so clean the declared output directory if needed. Interrupted restoration temporary files are ignored/removed and never cached.</p>
+  <ul>
+    <li>A declared literal output that does not exist fails the task.</li>
+    <li>Wildcard patterns may match zero files.</li>
+    <li>Outputs inside <code>.nift</code> or <code>.git</code> are rejected.</li>
+    <li>Restoration refuses paths traversing symlinked directories, escaping the project or overlapping non-directory entries.</li>
+    <li>Keep output ownership disjoint between tasks; Nift does not automatically reject overlapping declarations across tasks.</li>
+  </ul>
+  <h2 id="incremental-vs-cache">Incremental vs cache</h2>
+  <p>A task with <code>inputs</code> or <code>outputs</code> records incremental state in <code>.nift/tasks/</code>. If the computed fingerprint matches the previous successful state and outputs still match (existence, size, local mtime), Nift skips execution as <code>up-to-date</code>. With <code>"cache": true</code>, Nift additionally stores a content-addressed result so a previous state can be restored after edits, branch switches or deleted outputs, including in another worktree.</p>
+  <p>Outputless tasks are supported: omit <code>outputs</code> and set <code>"cache": true</code> for deterministic checks such as tests, lint, type checking and validation.</p>
+</article>

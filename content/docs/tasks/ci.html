@@ -1,0 +1,36 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Continuous integration</p>
+  <h1>CI workflows.</h1>
+  <p class="docs-lead">Use Nift tasks to coordinate existing CI tools, cache completed work across jobs or worktrees, and emit machine-readable reports.</p>
+  <h2 id="pipeline">Example pipeline</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "lint": {"command": "npm run lint", "inputs": ["src/**", "package.json"], "cache": true},
+      "typecheck": {"command": "npm run typecheck", "inputs": ["src/**", "tsconfig.json"], "cache": true},
+      "build": {"command": "npm run build", "inputs": ["src/**", "package.json"], "outputs": ["dist/**"], "cache": true},
+      "test": {"command": "npm test", "dependsOn": ["build"], "inputs": ["src/**", "tests/**", "dist/**"], "cache": true}
+    }
+  }
+}</code></pre>
+  <pre><code class="language-bash">nift run --roots lint typecheck test --json</code></pre>
+  <p>A cache hit avoids redoing already-completed deterministic work. It does not make compilation or tests themselves faster. Use a cache directory persisted between jobs or checkouts, plus an explicit namespace per trusted project:</p>
+  <pre><code class="language-yaml">env:
+  NIFT_TASK_CACHE_DIR: /cache/nift
+  NIFT_TASK_CACHE_MAX_BYTES: "10000000000"
+steps:
+  - run: nift run --roots lint typecheck test --json
+  - run: nift cache prune --json</code></pre>
+  <h2 id="untrusted-prs">Untrusted pull requests</h2>
+  <div class="docs-callout"><strong>Do not share writable cache namespaces with untrusted code.</strong><p>Use an isolated namespace/cache for untrusted jobs, or make untrusted jobs read-only/cache-disabled. Distinct namespaces prevent accidental reuse between unrelated projects.</p></div>
+  <h2 id="failure-recovery">Failure recovery</h2>
+  <p>Completed prerequisites keep their valid results when a later task fails. After fixing the failure, rerunning the graph reuses completed work when inputs and cache policy still match, and never treats the failed task as cached success. Keep deployment and side-effecting tasks uncached.</p>
+  <h2 id="agent-loops">Agent edit/check/revert loops</h2>
+  <pre><code class="language-bash">nift run test --json          # edit 1 -> executes and caches
+# agent edits source and reruns
+nift run test --json          # edit 2 -> executes and caches
+# agent reverts to edit 1
+nift run test --json          # restores edit 1's successful result
+</code></pre>
+  <p>Multiple agents in separate Git worktrees can share one cache directory: worktrees of the same repository share the default namespace and simultaneous identical requests are deduplicated by per-key locks. See <a href="@path('docs/tasks/shared-caches')">Shared caches</a>.</p>
+</article>

@@ -1,0 +1,36 @@
+<article class="docs-article">
+  <p class="docs-kicker">Tasks · Setup</p>
+  <h1>Getting started with tasks.</h1>
+  <p class="docs-lead">Create a project that contains only tasks, declare work, and run it without adding website content, templates or tracked pages.</p>
+  <h2 id="initialise">Initialise a task-only project</h2>
+  <pre><code class="language-bash">mkdir my-project
+cd my-project
+nift init --tasks</code></pre>
+  <p><code>nift init --tasks</code> writes <code>.nift/config.json</code> and a <code>.gitignore</code> for <code>.nift/.lock</code>, <code>.nift/task-cache/</code> and <code>.nift/tasks/</code>. It does not create content, templates or a tracked registry. Existing <code>nift init</code> behaviour is unchanged.</p>
+  <h2 id="declare">Declare tasks</h2>
+  <pre><code class="language-json">{
+  "config": {
+    "tasks": {
+      "hello": "printf 'hello\n'",
+      "build": {
+        "command": "mkdir -p dist && printf built > dist/app.txt",
+        "inputs": ["src/**"],
+        "outputs": ["dist/**"],
+        "cache": true
+      }
+    }
+  }
+}</code></pre>
+  <p>A string value is a shell command. An object value declares structured behaviour. See <a href="@path('docs/tasks/named-tasks')">Named tasks</a> for every field.</p>
+  <h2 id="run-and-inspect">Run and inspect</h2>
+  <pre><code class="language-bash">nift tasks                 # list tasks
+nift tasks --json          # machine-readable task list
+nift tasks --graph         # dependency graph
+nift run hello
+nift run build
+nift run build --dry-run
+nift run build --json
+nift run build --explain</code></pre>
+  <p>Tasks may also be declared under a top-level <code>tasks</code> object when the config has no <code>config</code> object. Use existing named tasks in website projects unchanged.</p>
+  <div class="docs-callout"><strong>Task roots and arguments:</strong><p>Use <code>--roots</code> for multiple root tasks: <code>nift run --roots build test</code>. Without it, <code>nift run &lt;task&gt; [args...]</code> keeps historical forwarding semantics: every remaining word is an argument to that one task, even if it matches another configured task name. <code>--</code> works as a literal separator, e.g. <code>nift run test -- unit</code>.</p></div>
+</article>
