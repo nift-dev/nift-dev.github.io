@@ -11,6 +11,18 @@ Read this file first. Then read `investigation/STATUS.md` for where the
 migration actually is, and `HANDOVER.md` for the current operational state.
 `AGENTS.md` (created or augmented by init) points agents here.
 
+## Choose the transformation intent
+
+Migration is a faithful port: preserve the product, visual design, routes,
+content and behaviour, and implementation intent where practical. Differences
+are regressions unless explicitly approved.
+
+For the same product/design with a freely replaced implementation, use the
+experimental v4.8 `nift init --rewrite` and `REWRITE.md`. For deliberately new
+UX/design under an explicit requirements/content/capability contract, use
+experimental `nift init --redesign` and `REDESIGN.md`. Do not silently switch
+intent. Authored/rendered/hybrid source models are independent choices.
+
 ## Operating contract
 
 These rules are the migration contract. Do not violate them without explicit
@@ -253,6 +265,15 @@ Verify, as appropriate for the project:
 - incremental-vs-full equivalence.
 
 A migration that only passes a full clean build is insufficient evidence.
+
+Record the project's incremental mode and template engine in `.nift/config.json`.
+For work spanning machines, CI or agents, `hybrid` uses compact metadata
+fingerprints with content-hash verification and avoids unnecessary rebuilds when
+unchanged files acquire new timestamps; `hybrid-exp` remains a compatibility
+alias. Keep the legacy template renderer (`template-engine: "legacy"`, the
+default) unless VM rendering (`vm` with pre-execution fallback or `vm-strict`)
+has been verified for the workload and output. `NIFT_VM_TEMPLATES` remains the
+explicit environment override.
 
 ### Phase 9 - Performance campaign
 

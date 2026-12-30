@@ -474,8 +474,19 @@ Docs expose Migrations, Rewrites and Redesigns adjacently through the shared
 responsive sidebar. The latter two are experimental v4.8 workflows, not mature
 production-proven transformations. Core owns MIGRATION/REWRITE/REDESIGN/HANDOVER
 bytes; mirror the fixtures in public and run the generic canonical-display check.
-`check_transformation_docs.py` checks modes, both menus, metadata, mirrors and
-internal link/asset targets; `check_agent_readiness.py` checks discovery/sitemap.
+`check_transformation_docs.py` checks modes, both menus, sidebar section order,
+metadata, mirrors and internal link/asset targets; `check_agent_readiness.py`
+checks discovery/sitemap. It identifies the release documented in
+`content/docs/installing.html` and reads the authoritative fixtures at that
+release tag from an explicit Nift Git checkout (`--reference-repo` or
+`NIFT_REFERENCE_REPO`, defaulting to `../v425-work/dev` then `../nift`). It never
+reads fixtures from a checkout's arbitrary working-tree HEAD; missing tags,
+checkouts or fixtures fail with an actionable diff instead of passing silently.
+
+The shared documentation sidebar order is Start here, Core reference, Scripting
+& runtime, Tasks, Project files, Workflows & patterns, Deployment, Design &
+internals, Evaluation & quality. Tasks follows Scripting & runtime and is not
+in the main header menu.
 
 Battle Tested distinguishes completed production-corpus migration hardening from
 widespread independent production history. The AI opinion preserves September
