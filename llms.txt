@@ -38,6 +38,18 @@ Nift is itself an official command-line tool. Install and run the `nift` executa
 - Large-project metadata: V6 caches upgrade v4.21 V5 caches; `.nift` metadata is reconstructable; interrupted builds/mutations recover on the next normal command or `nift build --repair`; `NIFT_TRACKED_FULL_VALIDATE=1` forces full digest validation.
 - See [Incremental builds](https://nift.dev/docs/incremental-builds.html), [Templating](https://nift.dev/docs/templating.html) and [Commands](https://nift.dev/docs/commands.html) for exact contracts and limitations.
 
+## Tasks and caching (v4.25)
+
+Nift is also a dependency-aware, cache-aware task runner for existing tools, scripts and CI/agentic workflows. Tasks are declared in `.nift/config.json`; `nift init --tasks` creates a task-only project. Simple command-string tasks remain supported; structured tasks add dependency graphs, parallel/resource-aware scheduling, declared inputs/outputs, deterministic content-addressed caching, verified artifact restoration, outputless check caching, shared caches across Git worktrees and in-flight deduplication. Caching is opt-in and requires deterministic tasks with complete declarations. Remote caching is not implemented in v4.25.
+
+- [Tasks overview](https://nift.dev/docs/tasks/overview.html)
+- [Getting started with tasks](https://nift.dev/docs/tasks/getting-started.html)
+- [Caching and artifact restoration](https://nift.dev/docs/tasks/caching.html)
+- [Shared caches and worktrees](https://nift.dev/docs/tasks/shared-caches.html)
+- [CI workflows](https://nift.dev/docs/tasks/ci.html)
+- [Security, portability and limitations](https://nift.dev/docs/tasks/security.html)
+- [Tasks reference](https://nift.dev/docs/tasks/reference.html)
+
 ## Nift scripting/runtime
 
 Nift also provides a native scripting/runtime layer: direct `nift file.f` execution, the persistent `nift` shell, `-e`/`-c`/`-i`, stdin source via `nift -`, `cmd`/`args`, environment/OS/target inspection, POSIX job control, native threads, mutex-protected shared state, a bounded native async/await pool, an explicitly typed C-ABI FFI, and an embeddable C++/C-ABI runtime with maintained Go/Python/Node/C# bindings. These capabilities complement Nift's website build role; they do not turn nift.dev itself into a hosted application API.
@@ -66,3 +78,5 @@ nift.dev is the public website and documentation for Nift. The site itself does 
 - [Redesigns: explicit requirements/content, new design and implementation](https://nift.dev/docs/redesigns.html) — experimental `nift init --redesign`, v4.8.
 
 Canonical workbooks: [MIGRATION.md](https://nift.dev/MIGRATION.md), [REWRITE.md](https://nift.dev/REWRITE.md), [REDESIGN.md](https://nift.dev/REDESIGN.md). Source models and interactive islands are independent choices.
+
+- [Task runner examples](https://nift.dev/docs/tasks/examples.html)

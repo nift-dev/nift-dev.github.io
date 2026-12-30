@@ -404,3 +404,5 @@ html[data-theme="light"] .about-closing-art p { color:#596873; border-left-color
   .desktop-nav { display:none; }
   .menu-toggle { display:block; }
 }
+
+.docs-article code{overflow-wrap:anywhere;}
